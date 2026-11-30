@@ -19,6 +19,7 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Architecture from "../../components/Architecture.astro";
 
 <blockquote class="name-note">
   <p class="name-note-label">why charmlab</p>
@@ -53,20 +54,6 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 ## How it fits together
 
-```
-                 Cloudflare
-   ┌──────────────────────────────────────────┐
-   │  UptimeFlare ──webhook──> charmlab-alerts ├──> Telegram, email, WhatsApp
-   └──────┬───────────────────────────▲───────┘
-          │ HTTPS through the tunnel   │ POST /alerts
-   ┌──────▼───────────────────────────┴───────┐
-   │ rock-01                                   │
-   │  cloudflared, Tailscale, SSH              │
-   │  charmlab-status ──SPI──> round display   │
-   │  Docker services (on the SSD)             │
-   └──────┬────────────────────────────────────┘
-          │ GET /status every 10 s (LAN)
-   ┌──────▼──────────┐
-   │ ESP32-C3 panel  │  LED color and blink mode, problem texts, button
-   └─────────────────┘
-```
+Select a block to see what it does, or simulate a failure to follow an alert from the problem to your phone.
+
+<Architecture />

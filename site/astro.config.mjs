@@ -44,7 +44,7 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "theme-color", content: "#c62828" } },
       ],
       social: [{ icon: "github", label: "GitHub", href: repo }],
-      editLink: { baseUrl: `${repo}/edit/main/` },
+      editLink: { baseUrl: `${repo}/edit/main/site/` },
       customCss: ["./src/styles/custom.css"],
       sidebar: [
         { label: "Overview", link: "/" },

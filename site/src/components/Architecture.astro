@@ -1,0 +1,807 @@
+---
+/**
+ * Interactive diagram of how the parts of charmlab connect, with step-by-step failure scenarios.
+ * Facts come from docs/alerts.md, docs/status-display.md and docs/status-api.md; keep them in sync.
+ */
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+type Block = { id: string; title: string; sub: string; detail: string; guide: string; area: string };
+type Edge = { id: string; from: string; to: string; label: string; dashed?: boolean };
+
+const nodes: Block[] = [
+  {
+    id: "uptime",
+    title: "UptimeFlare",
+    sub: "Checks from outside",
+    detail: "Checks the node's health address and every public address once a minute, from outside the house. It sends a webhook to charmlab-alerts when rock-01 is unreachable for 5 minutes or a public address is down for 3.",
+    guide: "guides/alerts/#uptimeflare",
+    area: "uptime",
+  },
+  {
+    id: "worker",
+    title: "charmlab-alerts",
+    sub: "Cloudflare Worker",
+    detail: "Receives POST /alerts from charmlab-status and the UptimeFlare webhook, and delivers each alert according to its level.",
+    guide: "guides/alerts/#charmlab-alerts-worker",
+    area: "worker",
+  },
+  {
+    id: "channels",
+    title: "Telegram, email, WhatsApp",
+    sub: "Where alerts arrive",
+    detail: "Critical alerts go to all three channels, warnings to Telegram and email, and resolved messages to Telegram only.",
+    guide: "guides/alerts/#channels",
+    area: "channels",
+  },
+  {
+    id: "access",
+    title: "cloudflared, Tailscale, SSH",
+    sub: "Remote access",
+    detail: "The Cloudflare Tunnel publishes the services and the health address without opening ports on the router. Tailscale and SSH are for administration.",
+    guide: "guides/setup/#10-remote-access",
+    area: "access",
+  },
+  {
+    id: "status",
+    title: "charmlab-status",
+    sub: "Checks, alerts, /status",
+    detail: "Service on the eMMC. Checks the SSD and temperature every 5 seconds, Docker and the tunnel every 30 and each service every 60. It drives the round display, serves /status and /health on port 8080 and sends alerts to charmlab-alerts.",
+    guide: "guides/status-display/",
+    area: "status",
+  },
+  {
+    id: "display",
+    title: "Round display",
+    sub: "1.28\", SPI",
+    detail: "Temperature arc, CPU, RAM, IP and an outer ring with the LED color and blink mode. With a problem, its text in the center, and any red problem turns the backlight on.",
+    guide: "guides/status-display/",
+    area: "display",
+  },
+  {
+    id: "docker",
+    title: "Docker services",
+    sub: "On the SSD (/srv)",
+    detail: "Application services, bound to 127.0.0.1 and published through the tunnel. They stop if the SSD is gone, while the system and charmlab-status keep running from the eMMC.",
+    guide: "guides/setup/#9-docker",
+    area: "docker",
+  },
+  {
+    id: "panel",
+    title: "Status panel",
+    sub: "ESP32-C3 on the LAN",
+    detail: "Reads /status every 10 seconds: LED color and blink mode, problem texts every 3 seconds and one button. When the node stops answering for 30 seconds, it shows rock-01 not responding.",
+    guide: "guides/status-api/",
+    area: "panel",
+  },
+];
+
+const edges: Edge[] = [
+  { id: "webhook", from: "uptime", to: "worker", label: "webhook" },
+  { id: "deliver", from: "worker", to: "channels", label: "deliver" },
+  { id: "tunnel", from: "uptime", to: "access", label: "HTTPS through the tunnel" },
+  { id: "alerts", from: "status", to: "worker", label: "POST /alerts" },
+  { id: "spi", from: "status", to: "display", label: "SPI" },
+  { id: "services", from: "access", to: "docker", label: "127.0.0.1" },
+  { id: "checks", from: "status", to: "docker", label: "checks", dashed: true },
+  { id: "poll", from: "panel", to: "status", label: "GET /status every 10 s" },
+];
+
+const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const outgoing = (id: string) => edges.filter((e) => e.from === id);
+const inGroup = (group: string[]) => nodes.filter((n) => group.includes(n.id));
+const cloudflare = inGroup(["uptime", "worker"]);
+const rock01 = inGroup(["access", "status", "display", "docker"]);
+const outside = inGroup(["channels", "panel"]);
+---
+
+<div class="ar not-content" data-architecture>
+  <div class="ar-bar" role="toolbar" aria-label="Failure simulation">
+    <span class="ar-bar-label">Simulate a failure</span>
+    <button type="button" data-scenario="ssd" aria-pressed="false">SSD disconnects</button>
+    <button type="button" data-scenario="offline" aria-pressed="false">Node goes offline</button>
+    <button type="button" data-reset disabled>Reset</button>
+  </div>
+
+  <div class="ar-diagram" data-diagram>
+    <svg class="ar-edges" aria-hidden="true" data-edges>
+      <defs>
+        {["base", "hl", "active", "done", "fail"].map((kind) => (
+          <marker id={`ar-arrow-${kind}`} class={`ar-marker-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" />
+          </marker>
+        ))}
+      </defs>
+      {edges.map((e) => (
+        <g class:list={["ar-edge", { "ar-dashed": e.dashed }]} data-edge={e.id} data-from={e.from} data-to={e.to}>
+          <line />
+          <text>{e.label}</text>
+        </g>
+      ))}
+    </svg>
+
+    <div class="ar-group ar-group-cloudflare" data-group="cloudflare">
+      <span class="ar-group-label">Cloudflare</span>
+      {cloudflare.map((n) => (
+        <div class="ar-node" data-node={n.id} style={`grid-area: ${n.area}`}>
+          <button type="button" aria-pressed="false">
+            <span class="ar-dot" aria-hidden="true"></span>
+            <span class="ar-title">{n.title}</span>
+            <span class="ar-sub">{n.sub}</span>
+          </button>
+          <ul class="ar-links">
+            {outgoing(n.id).map((e) => <li>{e.label} to {byId[e.to]?.title}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="ar-group ar-group-node" data-group="node">
+      <span class="ar-group-label">rock-01</span>
+      {rock01.map((n) => (
+        <div class="ar-node" data-node={n.id} style={`grid-area: ${n.area}`}>
+          <button type="button" aria-pressed="false">
+            <span class="ar-dot" aria-hidden="true"></span>
+            <span class="ar-title">{n.title}</span>
+            <span class="ar-sub">{n.sub}</span>
+          </button>
+          <ul class="ar-links">
+            {outgoing(n.id).map((e) => <li>{e.label} to {byId[e.to]?.title}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    {outside.map((n) => (
+      <div class="ar-node" data-node={n.id} style={`grid-area: ${n.area}`}>
+        <button type="button" aria-pressed="false">
+          <span class="ar-dot" aria-hidden="true"></span>
+          <span class="ar-title">{n.title}</span>
+          <span class="ar-sub">{n.sub}</span>
+        </button>
+        <ul class="ar-links">
+          {outgoing(n.id).map((e) => <li>{e.label} to {byId[e.to]?.title}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="ar-info">
+    <div class="ar-details" id="ar-details" data-details>
+      <p class="ar-hint" data-hint>Select a block to see what it does.</p>
+      {nodes.map((n) => (
+        <div class="ar-detail" data-detail={n.id} hidden>
+          <p class="ar-detail-title">{n.title}</p>
+          <p>{n.detail}</p>
+          <a href={`${base}${n.guide}`}>Read the guide</a>
+        </div>
+      ))}
+    </div>
+
+    <div class="ar-steps" data-steps hidden>
+      <p class="ar-steps-title" data-steps-title></p>
+      <ol data-steps-list></ol>
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ar {
+    --ar-line: var(--sl-color-gray-4);
+    --ar-hl: var(--sl-color-text-accent);
+    --ar-active: var(--sl-color-orange);
+    --ar-done: var(--sl-color-green);
+    --ar-fail: var(--sl-color-red);
+    --ar-pixel: var(--charmlab-font-pixel, monospace);
+    margin-block: 2rem;
+  }
+
+  .ar-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+  .ar-bar-label {
+    font-family: var(--ar-pixel);
+    font-size: 0.65rem;
+    color: var(--sl-color-gray-2);
+    margin-inline-end: 0.25rem;
+  }
+  .ar-bar button {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+  .ar-bar button[aria-pressed="true"] {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .ar-bar button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .ar button:focus-visible {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: 2px;
+  }
+
+  .ar-diagram {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "uptime worker channels"
+      "access status display"
+      "docker . ."
+      ". panel .";
+    gap: 4.5rem 4rem;
+  }
+
+  .ar-group {
+    position: relative;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    padding: 1.75rem 0.75rem 0.75rem;
+    margin: -1.75rem -0.75rem -0.75rem;
+    border: 1px dashed var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  .ar-group-cloudflare {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    grid-template-areas: "uptime worker";
+  }
+  .ar-group-node {
+    grid-column: 1 / -1;
+    grid-row: 2 / 4;
+    grid-template-areas:
+      "access status display"
+      "docker . .";
+  }
+  .ar-group-label {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.9rem;
+    font-family: var(--ar-pixel);
+    font-size: 0.6rem;
+    color: var(--sl-color-gray-3);
+  }
+  .ar-group-node .ar-group-label {
+    left: auto;
+    right: 0.9rem;
+  }
+  .ar-group[data-state="down"] {
+    border-color: var(--ar-fail);
+    background: color-mix(in srgb, var(--sl-color-red-low) 40%, transparent);
+  }
+
+  .ar-node {
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.2s;
+  }
+  .ar-node button {
+    display: grid;
+    gap: 0.15rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.7rem 0.9rem 0.7rem 2rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s;
+  }
+  .ar-node button:hover,
+  .ar-node button[aria-pressed="true"] {
+    border-color: var(--sl-color-accent);
+  }
+  .ar-node button[aria-pressed="true"] {
+    box-shadow: 0 0 0 1px var(--sl-color-accent);
+  }
+  .ar-title {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .ar-sub {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ar-dot {
+    position: absolute;
+    top: 1.05rem;
+    left: 0.9rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--sl-color-green);
+    box-shadow: 0 0 0.4rem var(--sl-color-green);
+  }
+
+  .ar-node[data-state="down"] button {
+    border-color: var(--ar-fail);
+    background: color-mix(in srgb, var(--sl-color-red-low) 60%, var(--sl-color-bg-nav));
+    color: var(--sl-color-gray-3);
+  }
+  .ar-node[data-state="down"] .ar-dot {
+    background: var(--sl-color-gray-4);
+    box-shadow: none;
+  }
+  .ar-node[data-state="alert"] button {
+    border-color: var(--ar-fail);
+    box-shadow: 0 0 0 1px var(--ar-fail), 0 0 1.2rem color-mix(in srgb, var(--ar-fail) 35%, transparent);
+  }
+  .ar-node[data-state="alert"] .ar-dot,
+  .ar-node[data-led] .ar-dot {
+    background: var(--ar-fail);
+    box-shadow: 0 0 0.5rem var(--ar-fail);
+  }
+  .ar-node[data-led="fast"] .ar-dot {
+    animation: ar-blink 0.25s steps(1) infinite;
+  }
+  .ar-node[data-led="slow"] .ar-dot {
+    animation: ar-blink 1s steps(1) infinite;
+  }
+  .ar-node[data-state="active"] button {
+    border-color: var(--ar-active);
+    box-shadow: 0 0 0 1px var(--ar-active);
+  }
+  .ar-node[data-state="done"] button {
+    border-color: var(--ar-done);
+    box-shadow: 0 0 0 1px var(--ar-done);
+  }
+
+  .ar-links {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ar-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ar-edge line {
+    stroke: var(--ar-line);
+    stroke-width: 1.5;
+    marker-end: url(#ar-arrow-base);
+    transition: stroke 0.2s, opacity 0.2s;
+  }
+  .ar-edge.ar-dashed line {
+    stroke-dasharray: 4 4;
+  }
+  .ar-edge text {
+    fill: var(--sl-color-gray-2);
+    font-size: 12px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    paint-order: stroke;
+    stroke: var(--sl-color-bg);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    transition: opacity 0.2s;
+  }
+  .ar-marker-base path {
+    fill: var(--ar-line);
+  }
+  .ar-marker-hl path {
+    fill: var(--ar-hl);
+  }
+  .ar-marker-active path {
+    fill: var(--ar-active);
+  }
+  .ar-marker-done path {
+    fill: var(--ar-done);
+  }
+  .ar-marker-fail path {
+    fill: var(--ar-fail);
+  }
+
+  .ar-edge[data-hl] line {
+    stroke: var(--ar-hl);
+    stroke-width: 2;
+    marker-end: url(#ar-arrow-hl);
+  }
+  .ar-edge[data-hl] text {
+    fill: var(--sl-color-white);
+  }
+  .ar-edge[data-state="active"] line {
+    stroke: var(--ar-active);
+    stroke-width: 2.5;
+    stroke-dasharray: 8 6;
+    marker-end: url(#ar-arrow-active);
+    animation: ar-flow 0.6s linear infinite;
+  }
+  .ar-edge[data-state="done"] line {
+    stroke: var(--ar-done);
+    stroke-width: 2;
+    marker-end: url(#ar-arrow-done);
+  }
+  .ar-edge[data-state="fail"] line {
+    stroke: var(--ar-fail);
+    stroke-width: 2;
+    stroke-dasharray: 3 5;
+    marker-end: url(#ar-arrow-fail);
+  }
+  .ar-edge[data-state] text {
+    fill: var(--sl-color-white);
+  }
+
+  .ar[data-focus] .ar-node:not([data-related]) {
+    opacity: 0.35;
+  }
+  .ar[data-focus] .ar-edge:not([data-hl]) {
+    opacity: 0.2;
+  }
+
+  .ar-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .ar-detail a {
+    color: var(--sl-color-text-accent);
+  }
+  .ar-details,
+  .ar-steps {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .ar-steps[hidden] {
+    display: none;
+  }
+  .ar-details p,
+  .ar-steps p {
+    margin: 0;
+  }
+  .ar-hint {
+    color: var(--sl-color-gray-3);
+  }
+  .ar-detail-title,
+  .ar-steps-title {
+    font-family: var(--ar-pixel);
+    font-size: 0.7rem;
+    color: var(--sl-color-accent-high);
+    margin-bottom: 0.6rem !important;
+  }
+  .ar-detail p:not(.ar-detail-title) {
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.6rem;
+  }
+  .ar-steps ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+    color: var(--sl-color-gray-4);
+  }
+  .ar-steps :global(li[data-done]) {
+    color: var(--sl-color-gray-2);
+  }
+  .ar-steps :global(li[aria-current="step"]) {
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+
+  @keyframes ar-flow {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+  @keyframes ar-blink {
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  @media (max-width: 50rem) {
+    .ar-diagram {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: none;
+      gap: 0.75rem;
+    }
+    .ar-group,
+    .ar-group-cloudflare,
+    .ar-group-node {
+      grid-column: auto;
+      grid-row: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: none;
+      gap: 0.75rem;
+      margin: 0.5rem 0 0;
+    }
+    .ar-bar {
+      margin-bottom: 1rem;
+    }
+    .ar-node {
+      grid-area: auto !important;
+    }
+    .ar-node button {
+      height: auto;
+    }
+    .ar-group-cloudflare {
+      order: 1;
+    }
+    .ar-node[data-node="channels"] {
+      order: 2;
+    }
+    .ar-group-node {
+      order: 3;
+    }
+    .ar-node[data-node="panel"] {
+      order: 4;
+    }
+    .ar-edges {
+      display: none;
+    }
+    .ar-links {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      margin: 0.35rem 0 0 2rem;
+      padding: 0;
+      list-style: none;
+      font-size: var(--sl-text-xs);
+      color: var(--sl-color-gray-3);
+    }
+    .ar-links li::before {
+      content: "\2192  ";
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ar-edge[data-state="active"] line,
+    .ar-node[data-led] .ar-dot {
+      animation: none;
+    }
+    .ar-node,
+    .ar-node button,
+    .ar-group,
+    .ar-edge line,
+    .ar-edge text {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type NodeState = "down" | "alert" | "active" | "done";
+  type EdgeState = "active" | "done" | "fail";
+  type Step = {
+    text: string;
+    nodes?: Record<string, NodeState>;
+    edges?: Record<string, EdgeState>;
+    groups?: Record<string, "down">;
+    led?: "fast" | "slow";
+  };
+
+  const scenarios: Record<string, { title: string; steps: Step[] }> = {
+    ssd: {
+      title: "SSD disconnects",
+      steps: [
+        { text: "The SSD disconnects. Docker and the services on it stop, while the system keeps running from the eMMC.", nodes: { docker: "down" } },
+        { text: "charmlab-status notices within 5 seconds that /srv is gone.", nodes: { status: "alert" }, edges: { checks: "fail" } },
+        { text: "The round display shows SSD disconnected and turns its backlight on.", nodes: { display: "alert" }, edges: { spi: "active" } },
+        { text: "charmlab-status sends a critical alert with POST /alerts.", nodes: { worker: "active" }, edges: { alerts: "active" } },
+        { text: "charmlab-alerts delivers it to Telegram, email and WhatsApp.", nodes: { worker: "done", channels: "done" }, edges: { deliver: "active" } },
+        { text: "On its next read of /status, within 10 seconds, the panel blinks red fast and shows SSD disconnected.", nodes: { panel: "alert" }, edges: { poll: "active" }, led: "fast" },
+        { text: "From outside, UptimeFlare finds the public addresses down and, after 3 minutes, sends its own webhook for each one.", nodes: { uptime: "alert" }, edges: { tunnel: "done", services: "fail", webhook: "active" } },
+      ],
+    },
+    offline: {
+      title: "Node goes offline",
+      steps: [
+        { text: "rock-01 stops: power loss, a freeze or no internet. Nothing on the node can send an alert.", nodes: { access: "down", status: "down", display: "down", docker: "down" }, groups: { node: "down" } },
+        { text: "The panel gets no answer for 30 seconds and shows rock-01 not responding, red with a slow blink.", nodes: { panel: "alert" }, edges: { poll: "fail" }, led: "slow" },
+        { text: "UptimeFlare checks the health address through the tunnel once a minute and gets no answer.", nodes: { uptime: "alert" }, edges: { tunnel: "fail" } },
+        { text: "After 5 minutes, UptimeFlare sends a critical webhook to charmlab-alerts.", nodes: { worker: "active" }, edges: { webhook: "active" } },
+        { text: "The alert reaches Telegram, email and WhatsApp straight from Cloudflare, without the node.", nodes: { worker: "done", channels: "done" }, edges: { deliver: "active" } },
+      ],
+    },
+  };
+
+  const STEP_MS = 2200;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-architecture]")) {
+    const diagram = root.querySelector<HTMLElement>("[data-diagram]")!;
+    const svg = root.querySelector<SVGSVGElement>("[data-edges]")!;
+    const nodeEls = new Map([...root.querySelectorAll<HTMLElement>("[data-node]")].map((el) => [el.dataset.node!, el]));
+    const edgeEls = [...root.querySelectorAll<SVGGElement>("[data-edge]")];
+    const groupEls = new Map([...root.querySelectorAll<HTMLElement>("[data-group]")].map((el) => [el.dataset.group!, el]));
+    const hint = root.querySelector<HTMLElement>("[data-hint]")!;
+    const details = [...root.querySelectorAll<HTMLElement>("[data-detail]")];
+    const scenarioButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-scenario]")];
+    const resetButton = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const stepsBox = root.querySelector<HTMLElement>("[data-steps]")!;
+    const stepsTitle = root.querySelector<HTMLElement>("[data-steps-title]")!;
+    const stepsList = root.querySelector<HTMLOListElement>("[data-steps-list]")!;
+    const live = root.querySelector<HTMLElement>("[data-live]")!;
+
+    let selected: string | null = null;
+    let timer: number | undefined;
+
+    function border(cx: number, cy: number, hw: number, hh: number, dx: number, dy: number, gap: number) {
+      const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+      return [cx + dx * t + dx * gap, cy + dy * t + dy * gap];
+    }
+
+    function layout() {
+      if (getComputedStyle(svg).display === "none") return;
+      const box = diagram.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      for (const g of edgeEls) {
+        const a = nodeEls.get(g.dataset.from!)!.querySelector("button")!.getBoundingClientRect();
+        const b = nodeEls.get(g.dataset.to!)!.querySelector("button")!.getBoundingClientRect();
+        const ax = a.left - box.left + a.width / 2;
+        const ay = a.top - box.top + a.height / 2;
+        const bx = b.left - box.left + b.width / 2;
+        const by = b.top - box.top + b.height / 2;
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const dx = (bx - ax) / len;
+        const dy = (by - ay) / len;
+        const [x1, y1] = border(ax, ay, a.width / 2, a.height / 2, dx, dy, 3);
+        const [x2, y2] = border(bx, by, b.width / 2, b.height / 2, -dx, -dy, 4);
+        const line = g.querySelector("line")!;
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        const text = g.querySelector("text")!;
+        const horizontal = Math.abs(dx) > Math.abs(dy) * 2;
+        text.setAttribute("x", String((x1 + x2) / 2));
+        text.setAttribute("y", String((y1 + y2) / 2 - (horizontal ? 11 : 0)));
+      }
+    }
+
+    function focus(id: string | null) {
+      if (!id) {
+        delete root.dataset.focus;
+        nodeEls.forEach((el) => delete el.dataset.related);
+        edgeEls.forEach((g) => delete g.dataset.hl);
+        return;
+      }
+      root.dataset.focus = id;
+      const related = new Set([id]);
+      for (const g of edgeEls) {
+        const on = g.dataset.from === id || g.dataset.to === id;
+        if (on) {
+          g.dataset.hl = "";
+          related.add(g.dataset.from!);
+          related.add(g.dataset.to!);
+        } else delete g.dataset.hl;
+      }
+      nodeEls.forEach((el, key) => (related.has(key) ? (el.dataset.related = "") : delete el.dataset.related));
+    }
+
+    function select(id: string | null) {
+      selected = id === selected ? null : id;
+      nodeEls.forEach((el, key) => el.querySelector("button")!.setAttribute("aria-pressed", String(key === selected)));
+      details.forEach((d) => (d.hidden = d.dataset.detail !== selected));
+      hint.hidden = selected !== null;
+      focus(selected);
+    }
+
+    for (const [id, el] of nodeEls) {
+      const button = el.querySelector("button")!;
+      button.addEventListener("click", () => select(id));
+      el.addEventListener("pointerenter", () => selected === null && focus(id));
+      el.addEventListener("pointerleave", () => selected === null && focus(null));
+    }
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && selected !== null) select(selected);
+    });
+
+    function clearStates() {
+      nodeEls.forEach((el) => {
+        delete el.dataset.state;
+        delete el.dataset.led;
+      });
+      edgeEls.forEach((g) => delete g.dataset.state);
+      groupEls.forEach((el) => delete el.dataset.state);
+    }
+
+    function stop() {
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+
+    function reset() {
+      stop();
+      clearStates();
+      scenarioButtons.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      resetButton.disabled = true;
+      stepsBox.hidden = true;
+      live.textContent = "";
+    }
+
+    function run(key: string) {
+      const scenario = scenarios[key];
+      if (!scenario) return;
+      reset();
+      scenarioButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scenario === key)));
+      resetButton.disabled = false;
+      stepsTitle.textContent = scenario.title;
+      stepsList.replaceChildren(
+        ...scenario.steps.map((s) => {
+          const li = document.createElement("li");
+          li.textContent = s.text;
+          return li;
+        }),
+      );
+      stepsBox.hidden = false;
+
+      const items = [...stepsList.children] as HTMLElement[];
+      let index = 0;
+      const apply = () => {
+        const step = scenario.steps[index]!;
+        edgeEls.forEach((g) => {
+          if (g.dataset.state === "active") g.dataset.state = "done";
+        });
+        for (const [id, state] of Object.entries(step.nodes ?? {})) {
+          const el = nodeEls.get(id);
+          if (el) el.dataset.state = state;
+        }
+        for (const [id, state] of Object.entries(step.edges ?? {})) {
+          const g = edgeEls.find((e) => e.dataset.edge === id);
+          if (g) g.dataset.state = state;
+        }
+        for (const [id, state] of Object.entries(step.groups ?? {})) {
+          const el = groupEls.get(id);
+          if (el) el.dataset.state = state;
+        }
+        if (step.led) nodeEls.get("panel")!.dataset.led = step.led;
+        items.forEach((li, i) => {
+          if (i < index) li.dataset.done = "";
+          if (i === index) li.setAttribute("aria-current", "step");
+          else li.removeAttribute("aria-current");
+        });
+        live.textContent = step.text;
+        index += 1;
+        timer = window.setTimeout(index < scenario.steps.length ? apply : finish, STEP_MS);
+      };
+      const finish = () => {
+        edgeEls.forEach((g) => {
+          if (g.dataset.state === "active") g.dataset.state = "done";
+        });
+        items.forEach((li) => (li.dataset.done = ""));
+        timer = undefined;
+      };
+      apply();
+    }
+
+    scenarioButtons.forEach((b) => b.addEventListener("click", () => run(b.dataset.scenario!)));
+    resetButton.addEventListener("click", reset);
+
+    new ResizeObserver(layout).observe(diagram);
+    document.fonts?.ready.then(layout);
+    layout();
+  }
+</script>

@@ -45,23 +45,32 @@ The printed rack parts are in [hardware/rack-5in/](hardware/rack-5in/).
 
 ## How it fits together
 
+```mermaid
+flowchart TB
+  subgraph cloudflare["Cloudflare"]
+    uptime["UptimeFlare"]
+    worker["charmlab-alerts Worker"]
+  end
+  channels["Telegram, email, WhatsApp"]
+  subgraph rock01["rock-01"]
+    access["cloudflared, Tailscale, SSH"]
+    status["charmlab-status"]
+    display["Round display"]
+    docker["Docker services on the SSD"]
+  end
+  panel["ESP32-C3 status panel<br/>LED, problem texts, button"]
+
+  uptime -- webhook --> worker
+  worker --> channels
+  uptime -- "HTTPS through the tunnel" --> access
+  access -- "127.0.0.1" --> docker
+  status -- "POST /alerts" --> worker
+  status -- SPI --> display
+  status -. checks .-> docker
+  panel -- "GET /status every 10 s (LAN)" --> status
 ```
-                 Cloudflare
-   ┌────────────────────────────────────────────┐
-   │  UptimeFlare ──webhook──> charmlab-alerts  ├──> Telegram, email, WhatsApp
-   └──────┬───────────────────────────▲─────────┘
-          │ HTTPS through the tunnel  │ POST /alerts
-   ┌──────▼───────────────────────────┴─────────┐
-   │ rock-01                                    │
-   │  cloudflared, Tailscale, SSH               │
-   │  charmlab-status ──SPI──> round display    │
-   │  Docker services (on the SSD)              │
-   └──────┬─────────────────────────────────────┘
-          │ GET /status every 10 s (LAN)
-   ┌──────▼──────────┐
-   │ ESP32-C3 panel  │  LED color and blink mode, problem texts, button
-   └─────────────────┘
-```
+
+The [docs site](https://davydmaker.github.io/charmlab/) has an interactive version of this diagram, with failure simulations.
 
 ## Conventions
 

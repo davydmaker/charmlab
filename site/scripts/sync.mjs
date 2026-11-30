@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const site = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = dirname(site);
 const base = (process.env.BASE_PATH ?? "/").replace(/\/?$/, "/");
-const repo = process.env.REPO_URL ?? "https://github.com/<user>/charmlab";
+const repo = process.env.REPO_URL ?? "https://github.com/davydmaker/charmlab";
 
 /** Rewrites Markdown links; `map` returns the new target or undefined to keep it, and `text` may rename the link. */
 const links = (md, map, text = (t) => t) => md.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (all, label, target) => {
@@ -55,7 +55,7 @@ const guideText = (label) => titles.get(label) ?? label;
 
 guides.forEach(({ name, description, md: [title, body] }, i) => {
   const plain = description.replace(/`([^`]+)`/g, "$1");
-  writeFileSync(join(guidesOut, `${name}.md`), frontmatter({ title, description: plain, sidebar: { order: i + 1 } }) + links(body, guideLink, guideText));
+  writeFileSync(join(guidesOut, `${name}.md`), frontmatter({ title, description: plain, sidebar: { order: i + 1 }, editUrl: `${repo}/edit/main/docs/${name}.md` }) + links(body, guideLink, guideText));
 });
 
 // Rack parts: STL files, the assembly used by the 3D viewer and the parts page
@@ -74,7 +74,11 @@ const partLink = (target) => {
 };
 writeFileSync(
   join(site, "src/content/docs/rack/parts.md"),
-  frontmatter({ title: "Printed parts", description: "STL files of the 5\" rack: structure, modules and accessories, with quantities and print notes." }) +
+  frontmatter({
+    title: "Printed parts",
+    description: "STL files of the 5\" rack: structure, modules and accessories, with quantities and print notes.",
+    editUrl: `${repo}/edit/main/hardware/rack-5in/README.md`,
+  }) +
     links(partsBody, partLink),
 );
 
