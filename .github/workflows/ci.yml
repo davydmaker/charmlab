@@ -100,10 +100,10 @@ jobs:
       - name: Host tests
         if: matrix.project == 'status-panel'
         run: sh firmware/status-panel/test/host/run.sh
-      - name: Build every environment
+      - name: Build every environment except custom_ci_skip
         working-directory: firmware/${{ matrix.project }}
         run: |
           cp include/secrets.example.h include/secrets.h
-          sed -n 's/^\[env:\(.*\)\]$/\1/p' platformio.ini | while read -r env; do
+          pio project config --json-output | python -c 'import json, sys; print("\n".join(s[4:] for s, o in json.load(sys.stdin) if s.startswith("env:") and dict(o).get("custom_ci_skip") != "yes"))' | while read -r env; do
             pio run -e "$env"
           done
