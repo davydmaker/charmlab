@@ -1,0 +1,191 @@
+/* Flow diagrams injected by scripts/sync.mjs from src/diagrams/*.html in place of Mermaid blocks */
+.cl-flow {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg-nav);
+  container-type: inline-size;
+}
+.cl-flow code {
+  white-space: nowrap;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  font-family: var(--__sl-font-mono);
+  font-size: 0.8em;
+}
+.cl-flow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cl-flow-node {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg);
+}
+.cl-flow-node > code {
+  justify-self: start;
+}
+.cl-flow-accent {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 1px var(--sl-color-accent);
+}
+.cl-flow-kind {
+  font-family: var(--charmlab-font-pixel, monospace);
+  font-size: 0.6rem;
+  color: var(--sl-color-gray-3);
+}
+.cl-flow-accent .cl-flow-kind {
+  color: var(--sl-color-text-accent);
+}
+.cl-flow-title {
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.cl-flow-text {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+.cl-flow-link {
+  flex: 0 0 6.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.cl-flow-line {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  margin-block: 0.4rem;
+  background: var(--sl-color-gray-4);
+}
+.cl-flow-line::before,
+.cl-flow-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--sl-color-gray-4);
+  border-right: 2px solid var(--sl-color-gray-4);
+}
+.cl-flow-line::before {
+  left: 0;
+  transform: translateY(-50%) rotate(-135deg);
+}
+.cl-flow-line::after {
+  right: 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.cl-flow-line {
+  background-image: linear-gradient(90deg, transparent 0, var(--sl-color-accent) 0.5rem, transparent 1rem);
+  background-size: 2rem 100%;
+  background-repeat: no-repeat;
+  background-color: var(--sl-color-gray-4);
+  animation: cl-flow-bytes 2.4s ease-in-out infinite alternate;
+}
+.cl-flow-label {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.cl-flow-sub {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+.cl-flow-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+.cl-flow-chip {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--sl-color-green);
+  border-radius: 999px;
+  color: var(--sl-color-green-high);
+  background: var(--sl-color-green-low);
+  font-size: var(--sl-text-xs);
+}
+.cl-flow-chip code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+@keyframes cl-flow-bytes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes cl-flow-bytes-down {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 100%;
+  }
+}
+
+@container (max-width: 48rem) {
+  .cl-flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cl-flow-link {
+    flex: none;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  .cl-flow-line {
+    grid-row: span 2;
+    width: 2px;
+    height: 3rem;
+    margin: 0;
+    background-image: linear-gradient(180deg, transparent 0, var(--sl-color-accent) 0.5rem, transparent 1rem);
+    background-size: 100% 2rem;
+    animation-name: cl-flow-bytes-down;
+  }
+  .cl-flow-line::before {
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  .cl-flow-line::after {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%) rotate(135deg);
+  }
+  .cl-flow-label,
+  .cl-flow-sub {
+    justify-self: start;
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-flow-line {
+    animation: none;
+    background-image: none;
+  }
+}

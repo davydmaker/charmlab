@@ -2,8 +2,13 @@
 
 Firmware for an ESP32 USB dongle that gives an emergency serial console on `rock-01` over the dongle's own Wi-Fi network. Usage and node setup: [docs/recovery.md](../../docs/recovery.md#rescue-dongle).
 
-```
-computer ──Wi-Fi "rock-rescue"──> ESP32 ──USB serial──> rock-01 (agetty, login, shell)
+```mermaid
+flowchart LR
+  computer["Your computer<br/>nc 192.168.4.1 23"]
+  dongle["ESP32 dongle<br/>Wi-Fi access point, TCP port 23"]
+  node["rock-01<br/>agetty, login, shell"]
+  computer <-- "Wi-Fi rock-rescue" --> dongle
+  dongle <-- "USB serial, 115200 baud" --> node
 ```
 
 ## Behavior

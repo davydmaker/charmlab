@@ -1,0 +1,10 @@
+<figure class="cl-flow not-content" aria-label="How the rescue dongle works: your computer joins the dongle's Wi-Fi, the dongle passes the bytes over USB serial to rock-01, where agetty gives a login">
+<div class="cl-flow-row">
+<div class="cl-flow-node"><span class="cl-flow-kind">Your computer</span><span class="cl-flow-title">Terminal</span><code>nc 192.168.4.1 23</code></div>
+<div class="cl-flow-link" aria-hidden="true"><span class="cl-flow-line"></span><span class="cl-flow-label">Wi-Fi <code>rock-rescue</code></span><span class="cl-flow-sub">WPA2, TCP port 23</span></div>
+<div class="cl-flow-node cl-flow-accent"><span class="cl-flow-kind">Dongle</span><span class="cl-flow-title">ESP32</span><span class="cl-flow-text">Access point and TCP to serial bridge</span></div>
+<div class="cl-flow-link" aria-hidden="true"><span class="cl-flow-line"></span><span class="cl-flow-label">USB serial</span><span class="cl-flow-sub">115200 baud</span></div>
+<div class="cl-flow-node"><span class="cl-flow-kind">rock-01</span><span class="cl-flow-title"><code>/dev/ttyrescue</code></span><span class="cl-flow-text"><code>agetty</code>, login, shell</span></div>
+</div>
+<figcaption class="cl-flow-caption"><span>Works without</span><span class="cl-flow-chip">Ethernet</span><span class="cl-flow-chip">firewall</span><span class="cl-flow-chip"><code>sshd</code></span><span class="cl-flow-chip">Tailscale</span></figcaption>
+</figure>

@@ -48,6 +48,15 @@ const guideLink = (target) => {
   return `${repo}/blob/main/${posix.normalize(posix.join("docs", path))}${anchor}`;
 };
 
+// Mermaid blocks render on GitHub. On the site, a block right after <!-- site-diagram: <name> --> becomes src/diagrams/<name>.html.
+const diagrams = (md, file) => {
+  const out = md.replace(/<!-- site-diagram: ([\w-]+) -->\n```mermaid\n[\s\S]*?\n```/g, (all, name) =>
+    readFileSync(join(site, "src/diagrams", `${name}.html`), "utf8").trim(),
+  );
+  if (out.includes("```mermaid")) throw new Error(`${file}: Mermaid block without a <!-- site-diagram: <name> --> line before it`);
+  return out;
+};
+
 const guides = rows.map((r) => ({ ...r, md: splitTitle(readFileSync(join(docs, `${r.name}.md`), "utf8")) }));
 const titles = new Map(guides.map((g) => [`${g.name}.md`, g.md[0]]));
 // a link written as the file name ("setup.md") shows the guide title on the site
@@ -55,7 +64,7 @@ const guideText = (label) => titles.get(label) ?? label;
 
 guides.forEach(({ name, description, md: [title, body] }, i) => {
   const plain = description.replace(/`([^`]+)`/g, "$1");
-  writeFileSync(join(guidesOut, `${name}.md`), frontmatter({ title, description: plain, sidebar: { order: i + 1 }, editUrl: `${repo}/edit/main/docs/${name}.md` }) + links(body, guideLink, guideText));
+  writeFileSync(join(guidesOut, `${name}.md`), frontmatter({ title, description: plain, sidebar: { order: i + 1 }, editUrl: `${repo}/edit/main/docs/${name}.md` }) + links(diagrams(body, `docs/${name}.md`), guideLink, guideText));
 });
 
 // Rack parts: STL files, the assembly used by the 3D viewer and the parts page
@@ -79,7 +88,7 @@ writeFileSync(
     description: "STL files of the 5\" rack: structure, modules and accessories, with quantities and print notes.",
     editUrl: `${repo}/edit/main/hardware/rack-5in/README.md`,
   }) +
-    links(partsBody, partLink),
+    links(diagrams(partsBody, "hardware/rack-5in/README.md"), partLink),
 );
 
 console.log(`sync: ${rows.length} guides, rack parts and models`);

@@ -26,8 +26,14 @@ An ESP32 USB dongle running [firmware/rescue-bridge](../firmware/rescue-bridge/)
 
 How it works:
 
-```
-computer ──Wi-Fi "rock-rescue"──> ESP32 ──USB serial──> rock-01 (agetty, login, shell)
+<!-- site-diagram: rescue-dongle -->
+```mermaid
+flowchart LR
+  computer["Your computer<br/>nc 192.168.4.1 23"]
+  dongle["ESP32 dongle<br/>Wi-Fi access point, TCP port 23"]
+  node["rock-01<br/>agetty, login, shell"]
+  computer <-- "Wi-Fi rock-rescue" --> dongle
+  dongle <-- "USB serial, 115200 baud" --> node
 ```
 
 - The dongle creates its own Wi-Fi network and a TCP server on port 23. Bytes from TCP go to the USB serial port and back, at 115200 baud.

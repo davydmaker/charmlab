@@ -45,7 +45,7 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: repo }],
       editLink: { baseUrl: `${repo}/edit/main/site/` },
-      customCss: ["./src/styles/custom.css"],
+      customCss: ["./src/styles/custom.css", "./src/styles/diagrams.css"],
       sidebar: [
         { label: "Overview", link: "/" },
         {

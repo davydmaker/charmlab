@@ -15,6 +15,8 @@ Astro Starlight site published on GitHub Pages: the guides from [docs/](../docs/
 
 Edit the guides and the parts list in `docs/` and `hardware/`, not the copies.
 
+Diagrams in the guides are Mermaid blocks, which GitHub renders. The site shows an HTML and CSS version instead: put `<!-- site-diagram: <name> -->` on the line before the Mermaid block and write `src/diagrams/<name>.html` (no blank lines; classes in `src/styles/diagrams.css`). The build fails on a Mermaid block without that line.
+
 ## Commands
 
 Requires the Node version in [.nvmrc](../.nvmrc) and npm 11.20 or newer. Run from `site/`:
