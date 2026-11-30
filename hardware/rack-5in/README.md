@@ -10,6 +10,25 @@ Pictures and a turning, exploding video of the assembled rack are in [docs/media
 - Every part fits a 180 x 180 mm bed without splitting.
 - The files are already in print orientation.
 - Parts marked "Measure first" hold a specific device. Check the device against the listed size before printing.
+- 0.4 mm nozzle. Nozzle and bed temperatures from the filament maker. Add supports only where the slicer preview shows an unsupported overhang.
+
+| Group | Parts | Layer | Walls | Top and bottom layers | Infill |
+| --- | --- | --- | --- | --- | --- |
+| Structure | Base, top, columns | 0.2 mm | 4 | 5 | 40%, gyroid |
+| Handles | Handles | 0.2 mm | 4 | 5 | 50%, gyroid |
+| Sides | Vented sides | 0.2 mm | 3 | 5 | 20% |
+| Modules | Node, switch, fans, status panel, switch with status, blanks | 0.2 mm | 3 | 5 | 25%, gyroid |
+| Holders | Charger holder, keyboard holder | 0.2 mm | 4 | 5 | 30%, gyroid |
+| Small parts | Cable and ribbon clips, ribbon fold support | 0.16 mm | 3 | 5 | 100% |
+
+On the bed:
+
+- 5 mm brim on the node, the switch, the switch with status, the keyboard holder and the clips. On modules, brim ears at the corners only, if the slicer has them. Remove the brim without leaving burrs on the front panel edges.
+- Elephant foot compensation of 0.1 to 0.15 mm, depending on the printer.
+- Smooth PEI: glue stick as a release layer. Textured PEI: as is. Clean the bed with isopropyl alcohol.
+- Print the node and the switch alone or with room around them. Print all 11 clips together; with only a few, turn on the minimum layer time. Group the accent color parts to change filament once.
+
+The parts listed below, without the options, weigh about 426 g as solid PETG: about 374 g in the main color and 52 g in the accent color (handles, clips, ribbon parts and keyboard holder). Real use is lower and comes from the slicer.
 
 ## Structure
 
