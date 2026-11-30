@@ -7,6 +7,7 @@ import cspInlineHashes from "./integrations/csp-inline-hashes.mjs";
 const site = process.env.SITE_URL ?? "http://localhost:4321";
 const base = process.env.BASE_PATH ?? "/";
 const repo = process.env.REPO_URL ?? "https://github.com/davydmaker/charmlab";
+const ogImage = new URL(`${base.replace(/\/$/, "")}/og.png`, site).href;
 
 export default defineConfig({
   site,
@@ -34,6 +35,14 @@ export default defineConfig({
       title: "charmlab",
       description: "A small, always-on home server in a 3D-printed 5\" mini rack.",
       logo: { src: "./src/assets/logo.svg" },
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: ogImage } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1280" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "640" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "The charmlab rack, black with red handles, next to the project name" } },
+        { tag: "meta", attrs: { name: "twitter:image", content: ogImage } },
+        { tag: "meta", attrs: { name: "theme-color", content: "#c62828" } },
+      ],
       social: [{ icon: "github", label: "GitHub", href: repo }],
       editLink: { baseUrl: `${repo}/edit/main/` },
       customCss: ["./src/styles/custom.css"],

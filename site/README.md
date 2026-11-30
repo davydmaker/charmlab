@@ -35,3 +35,5 @@ The workflow sets `SITE_URL`, `BASE_PATH` and `REPO_URL` from the repository, so
 ## Security
 
 The build adds a Content Security Policy `<meta>` to every page (`security.csp` in `astro.config.mjs`). `integrations/csp-inline-hashes.mjs` adds the hashes of Starlight's inline scripts to it after the build. CSP does not work in `npm run dev`: check changes with `npm run build` and `npm run preview`, and look for CSP errors in the browser console. `public/.well-known/security.txt` expires on 2027-11-01: renew the `Expires` date before that.
+
+`public/og.png` (1280 x 640) is the preview image for links to the site and the repository's social preview on GitHub.
