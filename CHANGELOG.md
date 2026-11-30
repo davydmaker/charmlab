@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - 3D-printed 5" rack: structure, modules and accessories, with an interactive 3D viewer on the docs site.
 - Docs site on GitHub Pages: setup, alerts, status API, display, maintenance and recovery guides.
+- Docs site: the project name in Press Start 2P, the font of the printed top, and a short note on the name on the home page.
 - `charmlab-status`: local checks, alerts, round display and the `/status` and `/health` API on the node.
 - `charmlab-alerts` Cloudflare Worker delivering alerts to Telegram, email and WhatsApp.
 - `status-panel` and `rescue-bridge` ESP32 firmware.
