@@ -1,0 +1,94 @@
+# 5" rack parts
+
+3D-printed parts of the charmlab 5" mini rack: structure, modules and accessories. All parts are original designs that follow the mounting standard of the [Mini Lab Rax 5" Server Rack](https://makerworld.com/en/models/2499872-mini-lab-rax-5-server-rack-5u), and are designed to fit modules made for that rack, and the other way around.
+
+Pictures and a turning, exploding video of the assembled rack are in [docs/media/](../../docs/media/).
+
+## Printing
+
+- Filament: PETG.
+- Every part fits a 180 x 180 mm bed without splitting.
+- The files are already in print orientation.
+- Parts marked "Measure first" hold a specific device. Check the device against the listed size before printing.
+
+## Structure
+
+| Part | File | Qty | Notes |
+| --- | --- | --- | --- |
+| Base, vented, with SSD cradle | [base-vented-ssd.stl](stl/structure/base-vented-ssd.stl) | 1 | Measure first: SSD enclosure up to 108 x 34 x 11.5 mm, lying flat, connector to the right (front view) |
+| Top, vented, with "charmlab" on the front chamfer | [top-vented-charmlab.stl](stl/structure/top-vented-charmlab.stl) | 1 | |
+| Columns, 5U | [column-5u.stl](stl/structure/column-5u.stl) | 4 | |
+| Sides, vented, 5U | [side-vented-5u.stl](stl/structure/side-vented-5u.stl) | 2 | |
+| Handles | [handle.stl](stl/structure/handle.stl) | 2 | |
+
+Options:
+
+| Part | File | Notes |
+| --- | --- | --- |
+| Base or top, vented | [base-vented.stl](stl/structure/base-vented.stl) | The top is the base flipped over |
+| Base or top, solid | [base-solid.stl](stl/structure/base-solid.stl) | |
+| Base, solid, with SSD cradle | [base-solid-ssd.stl](stl/structure/base-solid-ssd.stl) | |
+| Columns, 6U | [column-6u.stl](stl/structure/column-6u.stl) | Use with 6U sides |
+| Sides, vented, 6U | [side-vented-6u.stl](stl/structure/side-vented-6u.stl) | |
+| Sides, solid, 5U and 6U | [side-solid-5u.stl](stl/structure/side-solid-5u.stl), [side-solid-6u.stl](stl/structure/side-solid-6u.stl) | |
+
+## Modules
+
+Front panels are 126 mm wide, 2 mm thick, with three mounting slots per U on each side (1U = 22.225 mm).
+
+| Part | File | Qty | Notes |
+| --- | --- | --- | --- |
+| Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Measure first: the board with the heatsink mounted and the display board (36 x 44 mm, 33 mm visible area) |
+| Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Measure first: 100 x 98 x 25 mm |
+| Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart |
+| Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Measure first: the display board slides tight into its rails |
+
+Options:
+
+| Part | File | Notes |
+| --- | --- | --- |
+| Switch with the status panel above it | [switch-tl-sg105e-with-status.stl](stl/modules/switch-tl-sg105e-with-status.stl) | Pair with a 1U blank |
+| Blank, 1U and 2U | [blank-1u.stl](stl/modules/blank-1u.stl), [blank-2u.stl](stl/modules/blank-2u.stl) | |
+
+## Accessories
+
+| Part | File | Qty | Notes |
+| --- | --- | --- | --- |
+| Charger holder, at the back, with a comb for the power cables | [charger-holder.stl](stl/accessories/charger-holder.stl) | 1 | Measure first: charger 80.8 x 88 x 34.8 mm and the flat USB-C cable (8 x 1.2 mm) |
+| Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Measure first: cable thickness |
+| Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | Measure first: cable thickness |
+| Cable clips, 5 mm, upright | [cable-clip-5.stl](stl/accessories/cable-clip-5.stl) | 2 | Measure first: cable thickness |
+| Cable clips, 5 mm, flat | [cable-clip-5-flat.stl](stl/accessories/cable-clip-5-flat.stl) | 3 | Measure first: cable thickness |
+| Ribbon clips, upright | [ribbon-clip.stl](stl/accessories/ribbon-clip.stl) | 2 | Measure first: ribbon 8 x 1.2 mm |
+| Ribbon fold support | [ribbon-fold-support.stl](stl/accessories/ribbon-fold-support.stl) | 1 | Measure first: ribbon 8 x 1.2 mm |
+| Keyboard holder, outside the left side | [keyboard-holder.stl](stl/accessories/keyboard-holder.stl) | 1 | Measure first: keyboard 138 x 76 x 15 mm |
+
+Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribbon running horizontally.
+
+## Hardware
+
+| Item | Qty |
+| --- | --- |
+| M3 x 8 mm button head screws (8 for the structure, 4 per module, 4 for the handles, 4 for the feet) | 36 |
+| M3 brass heat-set inserts, 4.6 x 5.7 mm | 36 |
+| M2.5 countersunk screws for the heatsink, 6 or 8 mm depending on the thread left below the heatsink standoff | 4 |
+| Conical rubber feet, 11 mm, with a 3 mm hole and a recessed washer | 4 |
+
+## Assembly notes
+
+- Feet: put an insert in each of the 4 holes under the base corners, rest the wide face of the rubber foot on the base and fasten it with an M3 x 8 screw through the washer recess, without squashing the rubber.
+- Clips and ribbon parts: press the pins into the side honeycomb holes. If they are loose, add a drop of hot glue on each pin. On solid sides, sand the pins off and use 12 mm VHB tape.
+- Node display: it goes in from the back of the node panel, with its 4 holes on the pins, before the node is screwed in. If it is loose, add a drop of hot glue on each pin.
+
+## Assembly data
+
+[assembly.json](assembly.json) places every printed part of the rack in one frame (millimeters, +Y up, +Z to the front): the STL file, a 4 x 4 column-major matrix from the file to the rack, the color and the direction the part moves in an exploded view. The 3D viewer of the docs site reads it.
+
+## Credits
+
+- Mounting standard (U height, module panels and slots, column, base and side interfaces): [Mini Lab Rax 5" Server Rack](https://makerworld.com/en/models/2499872-mini-lab-rax-5-server-rack-5u) by mklements. No files from that model are included here.
+- Lettering on the named top: Press Start 2P by CodeMan38, SIL Open Font License 1.1.
+
+## License
+
+The files in this folder are licensed under [CC BY-SA 4.0](LICENSE).

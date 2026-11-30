@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "charmlab-alerts",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // Email through Cloudflare Email Routing. The sender must be an address on a
+  // domain with Email Routing enabled and the recipient a verified destination.
+  "send_email": [{ "name": "EMAIL" }],
+  // 30 requests per minute per client IP, checked before the token.
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
+  // Secrets (wrangler secret put <NAME>): ALERTS_TOKEN, TELEGRAM_TOKEN,
+  // TELEGRAM_CHAT_ID, CALLMEBOT_PHONE, CALLMEBOT_KEY, EMAIL_FROM, EMAIL_TO.
+  // Custom domain (alerts.<domain>): add it in the dashboard after the first
+  // deploy, or add a "routes" entry in a local copy of this file.
+}

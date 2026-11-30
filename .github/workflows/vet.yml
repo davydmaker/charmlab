@@ -1,0 +1,47 @@
+name: vet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # vet-action comment proxy
+      pull-requests: write # comment the report on pull requests
+      security-events: write # upload results to code scanning
+    steps:
+      - uses: step-security/harden-runner@v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: vet
+        uses: safedep/vet-action@v1.1.12
+        with:
+          version: v1.20.0
+          policy: .github/vet/policy.yml
+          trusted-registries: https://registry.npmjs.org,https://pypi.org
+          # Only skips attaching the SARIF as a workflow artifact; code scanning gets it from the upload step below.
+          upload-sarif: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: ${{ steps.vet.outputs.report != '' }}
+        uses: github/codeql-action/upload-sarif@v4.39.4
+        with:
+          sarif_file: ${{ steps.vet.outputs.report }}
+          category: vet

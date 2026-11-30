@@ -1,0 +1,470 @@
+---
+/**
+ * Interactive 3D view of the 5" rack, assembled from the published STL files and public/models/rack-5in/assembly.json.
+ */
+---
+
+<div class="rv not-content" data-rack-viewer>
+  <div class="rv-bar" role="toolbar" aria-label="Viewer controls">
+    <div class="rv-group" role="group" aria-label="View">
+      <button type="button" data-view="iso" aria-pressed="true">3/4</button>
+      <button type="button" data-view="front" aria-pressed="false">Front</button>
+      <button type="button" data-view="back" aria-pressed="false">Back</button>
+      <button type="button" data-view="side" aria-pressed="false">Side</button>
+      <button type="button" data-view="top" aria-pressed="false">Top</button>
+    </div>
+    <label class="rv-explode">
+      <span>Explode</span>
+      <input type="range" min="0" max="1.4" step="0.01" value="0" data-explode aria-label="Explode" />
+    </label>
+    <div class="rv-group" role="group" aria-label="Show">
+      <button type="button" data-toggle="structure" aria-pressed="true">Structure</button>
+      <button type="button" data-toggle="modules" aria-pressed="true">Modules</button>
+      <button type="button" data-toggle="accessories" aria-pressed="true">Accessories</button>
+    </div>
+  </div>
+  <div class="rv-stage">
+    <canvas aria-label="3D view of the rack"></canvas>
+    <p class="rv-status" role="status" data-status>Loading parts</p>
+    <div class="rv-tip" data-tip hidden></div>
+    <aside class="rv-info" data-info hidden>
+      <button type="button" class="rv-close" data-close aria-label="Close">×</button>
+      <strong data-info-name></strong>
+      <span data-info-count></span>
+      <a data-info-link download>Download STL</a>
+    </aside>
+    <p class="rv-help">Drag to rotate, right-drag to pan, scroll to zoom. Click a part for its file.</p>
+  </div>
+</div>
+
+<style>
+  .rv [hidden] {
+    display: none !important;
+  }
+  .rv {
+    --rv-line: var(--sl-color-gray-5);
+    border: 1px solid var(--rv-line);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--sl-color-bg-nav);
+    margin-block: 1.5rem;
+  }
+  .rv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--rv-line);
+  }
+  .rv-group {
+    display: inline-flex;
+    border: 1px solid var(--rv-line);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .rv-group button {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    padding: 0.3rem 0.65rem;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+  .rv-group button + button {
+    border-left: 1px solid var(--rv-line);
+  }
+  .rv-group button[aria-pressed="true"] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .rv-group button:focus-visible {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: -2px;
+  }
+  .rv-explode {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .rv-explode input {
+    accent-color: var(--sl-color-accent);
+    width: 9rem;
+  }
+  .rv-stage {
+    position: relative;
+    background: radial-gradient(120% 90% at 50% 0%, var(--sl-color-gray-6) 0%, var(--sl-color-bg) 75%);
+    height: min(72vh, 620px);
+    min-height: 380px;
+  }
+  .rv-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .rv-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    pointer-events: none;
+  }
+  .rv-tip {
+    position: absolute;
+    pointer-events: none;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    border: 1px solid var(--rv-line);
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+    transform: translate(12px, 12px);
+  }
+  .rv-info {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    gap: 0.25rem;
+    min-width: 13rem;
+    padding: 0.75rem 2.25rem 0.75rem 0.85rem;
+    border-radius: 0.6rem;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--rv-line);
+    box-shadow: var(--sl-shadow-md);
+    font-size: var(--sl-text-sm);
+  }
+  .rv-info span {
+    color: var(--sl-color-gray-3);
+  }
+  .rv-info a {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .rv-close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.4rem;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .rv-help {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.5rem;
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    pointer-events: none;
+  }
+  @media (max-width: 50rem) {
+    .rv-help {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    AmbientLight,
+    Box3,
+    BufferGeometry,
+    Color,
+    DirectionalLight,
+    EdgesGeometry,
+    GridHelper,
+    Group,
+    HemisphereLight,
+    LineBasicMaterial,
+    LineSegments,
+    Matrix4,
+    Mesh,
+    MeshStandardMaterial,
+    PCFShadowMap,
+    PerspectiveCamera,
+    PlaneGeometry,
+    Raycaster,
+    Scene,
+    ShadowMaterial,
+    Vector2,
+    Vector3,
+    WebGLRenderer,
+  } from "three";
+  import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+  import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+  import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
+  interface Part {
+    file: string;
+    name: string;
+    group: "structure" | "modules" | "accessories";
+    color: string;
+    explode: [number, number, number];
+    matrix: number[];
+  }
+
+  const VIEWS: Record<string, [number, number, number]> = {
+    iso: [0.85, 0.55, 1],
+    front: [0, 0.08, 1],
+    back: [0, 0.08, -1],
+    side: [1, 0.08, 0],
+    top: [0, 1, 0.001],
+  };
+
+  function themeColors() {
+    const s = getComputedStyle(document.documentElement);
+    const dark = document.documentElement.dataset.theme !== "light";
+    return {
+      dark,
+      grid: s.getPropertyValue("--sl-color-gray-5").trim() || "#444",
+      edge: dark ? "#9aa3b5" : "#2b2f38",
+    };
+  }
+
+  async function start(root: HTMLElement) {
+    const canvas = root.querySelector("canvas")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const tip = root.querySelector<HTMLElement>("[data-tip]")!;
+    const info = root.querySelector<HTMLElement>("[data-info]")!;
+    const base = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}models/rack-5in/`;
+
+    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(30, 1, 1, 5000);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+
+    scene.add(new HemisphereLight(0xffffff, 0x50586a, 1.9));
+    scene.add(new AmbientLight(0xffffff, 0.35));
+    const sun = new DirectionalLight(0xffffff, 2.6);
+    sun.position.set(220, 380, 300);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 10, far: 1500 });
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+    const fill = new DirectionalLight(0xffffff, 0.7);
+    fill.position.set(-260, 160, -220);
+    scene.add(fill);
+
+    let assembly: { parts: Part[] };
+    try {
+      assembly = await (await fetch(`${base}assembly.json`)).json();
+    } catch {
+      status.textContent = "Could not load the rack.";
+      return;
+    }
+
+    // each STL once, shared by its copies
+    const files = [...new Set(assembly.parts.map((p) => p.file))];
+    const loader = new STLLoader();
+    let loaded = 0;
+    const geometries = new Map<string, BufferGeometry>();
+    await Promise.all(
+      files.map(async (f) => {
+        const buf = await (await fetch(base + "stl/" + f)).arrayBuffer();
+        const g = toCreasedNormals(mergeVertices(loader.parse(buf).deleteAttribute("normal"), 1e-4), Math.PI / 7);
+        geometries.set(f, g);
+        status.textContent = `Loading parts ${++loaded}/${files.length}`;
+      }),
+    );
+
+    const edgeMaterial = new LineBasicMaterial({ transparent: true, opacity: 0.35 });
+    const edges = new Map<string, EdgesGeometry>();
+    const rack = new Group();
+    const items = assembly.parts.map((p) => {
+      const pivot = new Group();
+      const mat = new MeshStandardMaterial({ color: p.color, roughness: 0.62, metalness: 0.05 });
+      const mesh = new Mesh(geometries.get(p.file)!, mat);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.fromArray(p.matrix);
+      if (!edges.has(p.file)) edges.set(p.file, new EdgesGeometry(geometries.get(p.file)!, 30));
+      const line = new LineSegments(edges.get(p.file)!, edgeMaterial);
+      line.matrixAutoUpdate = false;
+      line.matrix.copy(mesh.matrix);
+      pivot.add(mesh, line);
+      mesh.userData.part = p;
+      rack.add(pivot);
+      return { part: p, pivot, mesh, mat, base: new Color(p.color) };
+    });
+    scene.add(rack);
+
+    const box = new Box3().setFromObject(rack);
+    const ground = new Mesh(new PlaneGeometry(2000, 2000), new ShadowMaterial({ opacity: 0.18 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = box.min.y - 0.05;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    let grid: GridHelper | undefined;
+
+    function applyTheme() {
+      const t = themeColors();
+      if (grid) scene.remove(grid);
+      grid = new GridHelper(800, 40, t.grid, t.grid);
+      (grid.material as LineBasicMaterial).transparent = true;
+      (grid.material as LineBasicMaterial).opacity = 0.35;
+      grid.position.y = box.min.y;
+      scene.add(grid);
+      edgeMaterial.color.set(t.edge);
+      edgeMaterial.opacity = t.dark ? 0.28 : 0.4;
+    }
+    applyTheme();
+    new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    function resize() {
+      const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas.parentElement!);
+    resize();
+
+    // camera framing: the distance at which every corner of the rack, exploded or not, fits the view
+    function distance(fit: Box3, dir: Vector3) {
+      const c = fit.getCenter(new Vector3());
+      const right = new Vector3(0, 1, 0).cross(dir);
+      if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+      right.normalize();
+      const up = dir.clone().cross(right).normalize();
+      const tv = Math.tan((camera.fov * Math.PI) / 360);
+      const th = tv * camera.aspect;
+      let d = 0;
+      for (let i = 0; i < 8; i++) {
+        const p = new Vector3(i & 1 ? fit.max.x : fit.min.x, i & 2 ? fit.max.y : fit.min.y, i & 4 ? fit.max.z : fit.min.z).sub(c);
+        const near = p.dot(dir);
+        d = Math.max(d, near + Math.abs(p.dot(up)) / tv, near + Math.abs(p.dot(right)) / th);
+      }
+      return d * 1.1;
+    }
+    function goTo(view: string) {
+      rack.updateMatrixWorld(true);
+      const fit = new Box3().setFromObject(rack);
+      const center = fit.getCenter(new Vector3());
+      const dir = new Vector3(...VIEWS[view]!).normalize();
+      camera.position.copy(center).add(dir.multiplyScalar(distance(fit, dir)));
+      controls.target.copy(center);
+      controls.update();
+      root.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    }
+    goTo("iso");
+    status.hidden = true;
+
+    // ?capture: an API for scripted renders (images and video of the rack)
+    if (new URLSearchParams(location.search).has("capture")) {
+      const setExplode = (t: number) => {
+        for (const it of items) it.pivot.position.set(...it.part.explode).multiplyScalar(t);
+      };
+      (window as unknown as { rackCapture: unknown }).rackCapture = {
+        /** Camera around the rack (degrees), explode amount, and the explode amount whose size sets the distance. */
+        frame(azimuth: number, elevation: number, explode: number, fitExplode = explode, scale = 1) {
+          setExplode(fitExplode);
+          rack.updateMatrixWorld(true);
+          const fit = new Box3().setFromObject(rack);
+          const a = (azimuth * Math.PI) / 180;
+          const e = (elevation * Math.PI) / 180;
+          const dir = new Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+          const center = fit.getCenter(new Vector3());
+          setExplode(explode);
+          camera.position.copy(center).add(dir.multiplyScalar(distance(fit, dir) * scale));
+          controls.target.copy(center);
+          controls.update();
+          renderer.render(scene, camera);
+        },
+      };
+    }
+
+    root.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.view!)));
+    root.querySelector<HTMLInputElement>("[data-explode]")!.addEventListener("input", (e) => {
+      const t = +(e.target as HTMLInputElement).value;
+      for (const it of items) it.pivot.position.set(...it.part.explode).multiplyScalar(t);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-toggle]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        for (const it of items) if (it.part.group === b.dataset.toggle) it.pivot.visible = on;
+      }),
+    );
+
+    // hover and selection
+    const ray = new Raycaster();
+    const pointer = new Vector2();
+    let hovered: (typeof items)[number] | undefined;
+    let selected: (typeof items)[number] | undefined;
+    const paint = () => {
+      for (const it of items) {
+        it.mat.emissive.set(0x000000);
+        if (it === hovered) it.mat.emissive.set(0x222833);
+        if (it === selected) it.mat.emissive.set(0x1d2c4a);
+      }
+    };
+    const pick = (ev: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(pointer, camera);
+      const hit = ray.intersectObjects(items.filter((i) => i.pivot.visible).map((i) => i.mesh))[0];
+      return hit ? items.find((i) => i.mesh === hit.object) : undefined;
+    };
+    canvas.addEventListener("pointermove", (ev) => {
+      if (ev.buttons) return;
+      hovered = pick(ev);
+      paint();
+      tip.hidden = !hovered;
+      if (hovered) {
+        const r = canvas.getBoundingClientRect();
+        tip.textContent = hovered.part.name;
+        tip.style.left = `${ev.clientX - r.left}px`;
+        tip.style.top = `${ev.clientY - r.top}px`;
+      }
+      canvas.style.cursor = hovered ? "pointer" : "";
+    });
+    canvas.addEventListener("pointerleave", () => {
+      hovered = undefined;
+      tip.hidden = true;
+      paint();
+    });
+    let down = new Vector2();
+    canvas.addEventListener("pointerdown", (ev) => down.set(ev.clientX, ev.clientY));
+    canvas.addEventListener("pointerup", (ev) => {
+      if (down.distanceTo(new Vector2(ev.clientX, ev.clientY)) > 4) return;
+      selected = pick(ev);
+      paint();
+      info.hidden = !selected;
+      if (!selected) return;
+      const n = assembly.parts.filter((p) => p.file === selected!.part.file).length;
+      info.querySelector("[data-info-name]")!.textContent = selected.part.name;
+      info.querySelector("[data-info-count]")!.textContent = `${selected.part.file.split("/").pop()} · ${n} in the rack`;
+      info.querySelector<HTMLAnchorElement>("[data-info-link]")!.href = base + "stl/" + selected.part.file;
+    });
+    info.querySelector("[data-close]")!.addEventListener("click", () => {
+      selected = undefined;
+      info.hidden = true;
+      paint();
+    });
+
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-rack-viewer]").forEach((el) => void start(el));
+</script>

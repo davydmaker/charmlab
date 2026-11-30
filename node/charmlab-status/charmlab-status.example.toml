@@ -1,0 +1,33 @@
+# Copy to /etc/charmlab/charmlab-status.toml.
+
+# Language of panel texts and alert messages: "en" or "pt-BR".
+language = "pt-BR"
+
+[http]
+listen = "0.0.0.0"
+port = 8080
+
+[alerts]
+endpoint = "https://alerts.<domain>/alerts"
+repeat_hours = 6
+
+[thresholds]
+temperature_warning_c = 70
+temperature_warning_minutes = 10
+temperature_critical_c = 80
+disk_warning_percent = 80
+backup_warning_hours = 26
+
+[display]
+spi_device = "/dev/spidev2.0"
+spi_hz = 40000000
+gpio_chip = "gpiochip4"
+dc_line = 28
+reset_line = 29
+backlight_line = 3
+backlight_off = "23:00"
+backlight_on = "07:00"
+
+[storage]
+ssd_mount = "/srv"
+ssd_uuid = "<ssd-filesystem-uuid>"

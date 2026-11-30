@@ -1,0 +1,8 @@
+# Copy to .dev.vars (ignored by git) for `npm run dev`.
+ALERTS_TOKEN=<long-random-token>
+TELEGRAM_TOKEN=<telegram-bot-token>
+TELEGRAM_CHAT_ID=<telegram-chat-id>
+CALLMEBOT_PHONE=<phone-with-country-code>
+CALLMEBOT_KEY=<callmebot-api-key>
+EMAIL_FROM=alerts@<domain>
+EMAIL_TO=<verified-destination-address>

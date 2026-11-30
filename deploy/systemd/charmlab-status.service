@@ -1,0 +1,24 @@
+[Unit]
+Description=charmlab-status: round display, checks, alerts and status API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=charmlab
+Group=charmlab
+ExecStart=/opt/charmlab-status/venv/bin/charmlab-status run
+Restart=always
+RestartSec=5
+
+# ping needs raw sockets; nothing else is allowed
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/charmlab
+
+[Install]
+WantedBy=multi-user.target

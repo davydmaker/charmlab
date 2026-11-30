@@ -1,0 +1,66 @@
+---
+title: charmlab
+description: A small, always-on home server built around a Radxa ROCK Pi 4B+ in a 3D-printed 5" mini rack.
+template: splash
+hero:
+  tagline: A small, always-on home server in a 3D-printed 5" mini rack, with a round status display on the node, a status panel and alerts that keep working when parts of the server fail.
+  image:
+    dark: ../../assets/rack-dark.png
+    light: ../../assets/rack-light.png
+    alt: The charmlab rack in 3D, black with red handles
+  actions:
+    - text: See the rack in 3D
+      link: rack/viewer/
+      icon: right-arrow
+    - text: Set up the node
+      link: guides/setup/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+## What is inside
+
+<CardGrid>
+  <Card title="Node" icon="laptop">
+    Radxa ROCK Pi 4B+ with 4 GB RAM and 32 GB eMMC, an SSD over USB 3.0 for the services and a 1.28" round display that shows the state of the server.
+  </Card>
+  <Card title="Rack" icon="puzzle">
+    A 5" mini rack, 5U tall, printed in PETG on a 180 mm bed. Every printed part is published under CC BY-SA 4.0.
+  </Card>
+  <Card title="Status panel" icon="information">
+    An ESP32-C3 with a 2.25" strip display, an RGB LED and one button, reading the node's status over the network.
+  </Card>
+  <Card title="Alerts" icon="warning">
+    Checks from inside and outside the house, delivered to Telegram, email and WhatsApp by a Cloudflare Worker.
+  </Card>
+</CardGrid>
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="3D viewer" description="The whole rack, assembled from the published STL files." href="rack/viewer/" />
+  <LinkCard title="Printed parts" description="STL files, quantities, print notes and screws." href="rack/parts/" />
+  <LinkCard title="Shopping list" description="Everything bought for the build, by specification." href="rack/shopping-list/" />
+  <LinkCard title="Node setup" description="Armbian on the eMMC, SSH, firewall, SSD, Docker and remote access." href="guides/setup/" />
+</CardGrid>
+
+## How it fits together
+
+```
+                 Cloudflare
+   ┌──────────────────────────────────────────┐
+   │  UptimeFlare ──webhook──> charmlab-alerts ├──> Telegram, email, WhatsApp
+   └──────┬───────────────────────────▲───────┘
+          │ HTTPS through the tunnel   │ POST /alerts
+   ┌──────▼───────────────────────────┴───────┐
+   │ rock-01                                   │
+   │  cloudflared, Tailscale, SSH              │
+   │  charmlab-status ──SPI──> round display   │
+   │  Docker services (on the SSD)             │
+   └──────┬────────────────────────────────────┘
+          │ GET /status every 10 s (LAN)
+   ┌──────▼──────────┐
+   │ ESP32-C3 panel  │  LED color and blink mode, problem texts, button
+   └─────────────────┘
+```

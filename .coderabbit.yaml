@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  path_filters:
+    - '!**/package-lock.json'
+    - '!**/requirements-*.txt'
+    - '!.github/workflows/actions.lock'
+    - '!**/*.stl'
+  path_instructions:
+    - path: '**/*'
+      instructions: |
+        Follow AGENTS.md. Do not weaken security checks of the application (input validation, rate limits,
+        authorization, URL scheme checks, CSP, OTA off by default). Flag any secret, token or Wi-Fi password.
+    - path: '**/package.json'
+      instructions: |
+        Dependencies are pinned to exact versions and new ones need the maintainer's approval. Flag ranges,
+        git or URL dependencies and any new runtime dependency. engines, devEngines and .nvmrc change together.
+    - path: '{**/.npmrc,**/pyproject.toml,**/requirements-*.in,**/platformio.ini}'
+      instructions: |
+        Flag any change that relaxes supply-chain settings (release age, install scripts, allowed sources,
+        engine checks, exact saves, audit policy, hashes, exact PlatformIO versions).
+    - path: '.github/workflows/**'
+      instructions: |
+        Actions use the full version tag and every change keeps .github/workflows/actions.lock in sync; the lockfile is
+        never edited by hand. Permissions stay minimal, checkout uses
+        persist-credentials: false, every job has timeout-minutes, and no untrusted expression is interpolated
+        in run steps.
+    - path: 'workers/charmlab-alerts/src/**'
+      instructions: |
+        Keep the rate limit before the token check, the constant-time comparison, the JSON content type and
+        body limit checks, and the security headers on every answer.
+    - path: 'site/{astro.config.mjs,integrations/**}'
+      instructions: |
+        Keep the CSP. script-src never gets 'unsafe-inline' or 'unsafe-eval'.
+  auto_review:
+    enabled: true
+    drafts: false
+chat:
+  auto_reply: true

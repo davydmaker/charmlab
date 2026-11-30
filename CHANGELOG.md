@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- 3D-printed 5" rack: structure, modules and accessories, with an interactive 3D viewer on the docs site.
+- Docs site on GitHub Pages: setup, alerts, status API, display, maintenance and recovery guides.
+- `charmlab-status`: local checks, alerts, round display and the `/status` and `/health` API on the node.
+- `charmlab-alerts` Cloudflare Worker delivering alerts to Telegram, email and WhatsApp.
+- `status-panel` and `rescue-bridge` ESP32 firmware.
+- Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.

@@ -1,0 +1,37 @@
+# charmlab docs site
+
+Astro Starlight site published on GitHub Pages: the guides from [docs/](../docs/), the printed parts from [hardware/rack-5in/](../hardware/rack-5in/), a shopping list and a 3D viewer of the rack.
+
+## Content
+
+| Source | Page |
+| --- | --- |
+| `../docs/*.md` | Guides, copied by `scripts/sync.mjs` before every build; order and descriptions come from the table in `docs/README.md` |
+| `../hardware/rack-5in/README.md` | Printed parts, copied the same way |
+| `../hardware/rack-5in/stl/` and `assembly.json` | Downloads and the 3D viewer, copied to `public/models/rack-5in/` |
+| `src/content/docs/index.mdx` | Home page |
+| `src/content/docs/rack/viewer.mdx` | 3D viewer (`src/components/RackViewer.astro`) |
+| `src/content/docs/rack/shopping-list.md` | Shopping list |
+
+Edit the guides and the parts list in `docs/` and `hardware/`, not the copies.
+
+## Commands
+
+Requires the Node version in [.nvmrc](../.nvmrc) and npm 11.20 or newer. Run from `site/`:
+
+| Command | Action |
+| --- | --- |
+| `npm ci` | Install dependencies |
+| `npm run dev` | Copy the content and start the local server at `http://localhost:4321` |
+| `npm run build` | Copy the content and build into `dist/` |
+| `npm run preview` | Serve `dist/` |
+
+## Publishing
+
+`.github/workflows/docs.yml` builds and deploys the site on every push to `main` that touches `site/`, `docs/` or `hardware/`. One-time setup: in the repository settings, Pages, set Source to GitHub Actions.
+
+The workflow sets `SITE_URL`, `BASE_PATH` and `REPO_URL` from the repository, so the site is served at `https://<user>.github.io/<repository>/`.
+
+## Security
+
+The build adds a Content Security Policy `<meta>` to every page (`security.csp` in `astro.config.mjs`). `integrations/csp-inline-hashes.mjs` adds the hashes of Starlight's inline scripts to it after the build. CSP does not work in `npm run dev`: check changes with `npm run build` and `npm run preview`, and look for CSP errors in the browser console. `public/.well-known/security.txt` expires on 2027-11-01: renew the `Expires` date before that.

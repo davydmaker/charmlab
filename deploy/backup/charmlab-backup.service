@@ -1,0 +1,11 @@
+[Unit]
+Description=charmlab daily backup to Cloudflare R2
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/srv
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/charmlab-backup
+Nice=10
+IOSchedulingClass=idle

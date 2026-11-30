@@ -1,0 +1,5 @@
+Contact: https://github.com/davydmaker/charmlab/security/advisories/new
+Expires: 2027-11-01T00:00:00Z
+Preferred-Languages: en, pt
+Canonical: https://davydmaker.github.io/charmlab/.well-known/security.txt
+Policy: https://github.com/davydmaker/charmlab/blob/main/SECURITY.md

@@ -1,0 +1,11 @@
+/* Accent taken from the rack's red parts */
+:root {
+  --sl-color-accent-low: #3a1212;
+  --sl-color-accent: #e0453a;
+  --sl-color-accent-high: #ffc9c2;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #ffd9d4;
+  --sl-color-accent: #c62828;
+  --sl-color-accent-high: #5c1010;
+}

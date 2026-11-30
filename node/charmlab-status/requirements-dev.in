@@ -1,0 +1,5 @@
+# CI and local checks. Regenerate requirements-dev.txt with the command at its top.
+pillow==13.0.0
+pytest==9.2.0
+ruff==0.17.6
+pip-audit==2.10.1

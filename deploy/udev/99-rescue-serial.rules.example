@@ -1,0 +1,5 @@
+# Rescue dongle (firmware/rescue-bridge): stable name /dev/ttyrescue and a login
+# prompt started on plug-in. Replace <dongle-serial> with ID_SERIAL_SHORT from:
+#   udevadm info -q property -n /dev/ttyACM0
+# Install as /etc/udev/rules.d/99-rescue-serial.rules.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", ATTRS{serial}=="<dongle-serial>", SYMLINK+="ttyrescue", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}="serial-getty@ttyrescue.service"

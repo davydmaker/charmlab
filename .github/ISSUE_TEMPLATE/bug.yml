@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For security issues, do not use this form: follow SECURITY.md instead. Never paste tokens, Wi-Fi passwords or keys.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - Docs site
+        - Alerts Worker
+        - Status service (charmlab-status)
+        - Firmware (status-panel)
+        - Firmware (rescue-bridge)
+        - Printed parts
+        - Deploy files or guides
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Run ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Board, OS, Node or Python version, browser, printer and slicer...
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs

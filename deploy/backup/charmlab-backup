@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Daily restic backup of rock-01 to Cloudflare R2.
+# Installed as /usr/local/sbin/charmlab-backup and run by charmlab-backup.service.
+set -euo pipefail
+
+readonly env_file="/etc/charmlab/backup.env"
+readonly state_dir="/var/lib/charmlab"
+readonly stacks_dir="/srv/stacks"
+readonly paths=("$stacks_dir" /etc "$state_dir" /opt/charmlab-status /home)
+
+log() { printf '%s %s\n' "$(date --iso-8601=seconds)" "$*"; }
+
+if ! mountpoint -q /srv; then
+  log "error: /srv is not mounted, skipping backup"
+  exit 1
+fi
+
+set -a
+# shellcheck source=/dev/null
+. "$env_file"
+set +a
+
+log "package list"
+dpkg --get-selections > "$state_dir/packages.txt"
+
+# Each stack may ship an executable backup-hook (for example a database dump
+# into its data/ directory). A failing hook aborts the backup.
+for hook in "$stacks_dir"/*/backup-hook; do
+  [[ -x "$hook" ]] || continue
+  log "hook $hook"
+  "$hook"
+done
+
+log "restic backup"
+restic backup --one-file-system --exclude-caches --tag daily "${paths[@]}"
+
+log "restic forget"
+restic forget --keep-daily 7 --keep-weekly 4 --prune
+
+date +%s > "$state_dir/last-backup"
+log "done"

@@ -1,0 +1,19 @@
+# Deploy
+
+Files installed on `rock-01`. The guides in [docs/](../docs/) say when to install each one.
+
+| Path | Installed as | Guide |
+| --- | --- | --- |
+| `journald/10-size.conf` | `/etc/systemd/journald.conf.d/10-size.conf` | [setup.md](../docs/setup.md#5-base-system) |
+| `ssh/10-hardening.conf` | `/etc/ssh/sshd_config.d/10-hardening.conf` | [setup.md](../docs/setup.md#6-ssh) |
+| `firewall/ufw.sh` | Run once: `sudo ./ufw.sh <lan-subnet>` | [setup.md](../docs/setup.md#7-firewall) |
+| `docker/daemon.json` | `/etc/docker/daemon.json` | [setup.md](../docs/setup.md#9-docker) |
+| `docker/docker.service.d/10-srv.conf` | `/etc/systemd/system/docker.service.d/10-srv.conf` | [setup.md](../docs/setup.md#9-docker) |
+| `stacks/` | Conventions for `/srv/stacks/<service>` | [stacks/README.md](stacks/README.md) |
+| `udev/90-charmlab.rules` | `/etc/udev/rules.d/90-charmlab.rules` | [status-display.md](../docs/status-display.md#user-and-permissions) |
+| `udev/99-rescue-serial.rules.example` | `/etc/udev/rules.d/99-rescue-serial.rules`, with the dongle serial | [recovery.md](../docs/recovery.md#rescue-dongle) |
+| `systemd/serial-getty@ttyrescue.service.d/10-baud.conf` | `/etc/systemd/system/serial-getty@ttyrescue.service.d/10-baud.conf` | [recovery.md](../docs/recovery.md#rescue-dongle) |
+| `systemd/charmlab-status.service` | `/etc/systemd/system/charmlab-status.service` | [node/charmlab-status](../node/charmlab-status/README.md#install) |
+| `backup/charmlab-backup` | `/usr/local/sbin/charmlab-backup` | [maintenance.md](../docs/maintenance.md#backup) |
+| `backup/charmlab-backup.service`, `backup/charmlab-backup.timer` | `/etc/systemd/system/` | [maintenance.md](../docs/maintenance.md#backup) |
+| `backup/backup.env.example` | `/etc/charmlab/backup.env`, filled in, mode `0600` | [maintenance.md](../docs/maintenance.md#backup) |

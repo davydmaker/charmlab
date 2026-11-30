@@ -1,0 +1,2 @@
+# PlatformIO for CI and local builds. Regenerate requirements-ci.txt with the command at its top.
+platformio==6.2.0

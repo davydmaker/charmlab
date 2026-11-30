@@ -1,0 +1,46 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Secrets and local values (commit only the *.example files)
+.env
+*.env
+.env.*
+!*.env.example
+!.env.example
+.dev.vars
+secrets.h
+secrets.toml
+*.local.md
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.asc
+id_rsa*
+id_ed25519*
+.claude/settings.local.json
+
+# Local databases and logs
+*.db
+*.sqlite*
+*.log
+
+# Node
+node_modules/
+dist/
+coverage/
+.wrangler/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# PlatformIO
+.pio/

@@ -1,0 +1,3 @@
+# Give the charmlab-status service access to the display SPI bus and GPIO lines.
+SUBSYSTEM=="spidev", GROUP="charmlab", MODE="0660"
+SUBSYSTEM=="gpio", KERNEL=="gpiochip*", GROUP="charmlab", MODE="0660"
