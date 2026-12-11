@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Docs site: the project name in Press Start 2P, the font of the printed top, and a short note on the name on the home page.
 - Docs site: interactive architecture diagram on the home page, with two failure simulations (SSD disconnects, node goes offline). The README shows the same diagram in Mermaid.
 - Rescue dongle diagram in Mermaid on GitHub and as a visual flow on the docs site.
+- Honeycomb pins on the clips, ribbon fold support and keyboard holder are 0.1 mm larger (6.05 mm across flats at the base), for a press fit tested on a printed side.
 - `charmlab-status`: local checks, alerts, round display and the `/status` and `/health` API on the node.
 - `charmlab-alerts` Cloudflare Worker delivering alerts to Telegram, email and WhatsApp.
 - `status-panel` and `rescue-bridge` ESP32 firmware.
