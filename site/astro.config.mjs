@@ -39,7 +39,7 @@ export default defineConfig({
         { tag: "meta", attrs: { property: "og:image", content: ogImage } },
         { tag: "meta", attrs: { property: "og:image:width", content: "1280" } },
         { tag: "meta", attrs: { property: "og:image:height", content: "640" } },
-        { tag: "meta", attrs: { property: "og:image:alt", content: "The charmlab rack, black with red handles, next to the project name" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "The charmlab rack, black with red top rails, next to the project name" } },
         { tag: "meta", attrs: { name: "twitter:image", content: ogImage } },
         { tag: "meta", attrs: { name: "theme-color", content: "#c62828" } },
       ],

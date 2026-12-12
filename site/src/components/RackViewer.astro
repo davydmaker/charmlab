@@ -373,17 +373,25 @@
         for (const it of items) it.pivot.position.set(...it.part.explode).multiplyScalar(t);
       };
       (window as unknown as { rackCapture: unknown }).rackCapture = {
-        /** Camera around the rack (degrees), explode amount, and the explode amount whose size sets the distance. */
-        frame(azimuth: number, elevation: number, explode: number, fitExplode = explode, scale = 1) {
+        /**
+         * Camera around the rack (degrees), explode amount, and the explode amount whose size sets the distance.
+         * steady: the same distance at every azimuth (the largest one), so a turning video keeps one zoom.
+         */
+        frame(azimuth: number, elevation: number, explode: number, fitExplode = explode, scale = 1, steady = false) {
           setExplode(fitExplode);
           rack.updateMatrixWorld(true);
           const fit = new Box3().setFromObject(rack);
-          const a = (azimuth * Math.PI) / 180;
           const e = (elevation * Math.PI) / 180;
-          const dir = new Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+          const at = (deg: number) => {
+            const a = (deg * Math.PI) / 180;
+            return new Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+          };
+          const dir = at(azimuth);
+          let d = distance(fit, dir);
+          if (steady) for (let deg = 0; deg < 360; deg += 5) d = Math.max(d, distance(fit, at(deg)));
           const center = fit.getCenter(new Vector3());
           setExplode(explode);
-          camera.position.copy(center).add(dir.multiplyScalar(distance(fit, dir) * scale));
+          camera.position.copy(center).add(dir.multiplyScalar(d * scale));
           controls.target.copy(center);
           controls.update();
           renderer.render(scene, camera);

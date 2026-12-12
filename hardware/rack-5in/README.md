@@ -15,7 +15,7 @@ Pictures and a turning, exploding video of the assembled rack are in [docs/media
 | Group | Parts | Layer | Walls | Top and bottom layers | Infill |
 | --- | --- | --- | --- | --- | --- |
 | Structure | Base, top, columns | 0.2 mm | 4 | 5 | 40%, gyroid |
-| Handles | Handles | 0.2 mm | 4 | 5 | 50%, gyroid |
+| Top rails | Top rails | 0.2 mm | 4 | 5 | 40%, gyroid |
 | Sides | Vented sides | 0.2 mm | 3 | 5 | 20% |
 | Modules | Node, switch, fans, status panel, switch with status, blanks | 0.2 mm | 3 | 5 | 25%, gyroid |
 | Holders | Charger holder, keyboard holder | 0.2 mm | 4 | 5 | 30%, gyroid |
@@ -28,7 +28,7 @@ On the bed:
 - Smooth PEI: glue stick as a release layer. Textured PEI: as is. Clean the bed with isopropyl alcohol.
 - Print the node and the switch alone or with room around them. Print all 11 clips together; with only a few, turn on the minimum layer time. Group the accent color parts to change filament once.
 
-The parts listed below, without the options, weigh about 426 g as solid PETG: about 374 g in the main color and 52 g in the accent color (handles, clips, ribbon parts and keyboard holder). Real use is lower and comes from the slicer.
+The parts listed below, without the options, weigh about 420 g as solid PETG: about 374 g in the main color and 46 g in the accent color (top rails, clips, ribbon parts and keyboard holder). Real use is lower and comes from the slicer.
 
 ## Structure
 
@@ -38,7 +38,7 @@ The parts listed below, without the options, weigh about 426 g as solid PETG: ab
 | Top, vented, with "charmlab" on the front chamfer | [top-vented-charmlab.stl](stl/structure/top-vented-charmlab.stl) | 1 | |
 | Columns, 5U | [column-5u.stl](stl/structure/column-5u.stl) | 4 | |
 | Sides, vented, 5U | [side-vented-5u.stl](stl/structure/side-vented-5u.stl) | 2 | |
-| Handles | [handle.stl](stl/structure/handle.stl) | 2 | |
+| Top rails | [top-rail.stl](stl/structure/top-rail.stl) | 2 | Screwed to the top through the same holes as the handles |
 
 Options:
 
@@ -50,6 +50,7 @@ Options:
 | Columns, 6U | [column-6u.stl](stl/structure/column-6u.stl) | Use with 6U sides |
 | Sides, vented, 6U | [side-vented-6u.stl](stl/structure/side-vented-6u.stl) | |
 | Sides, solid, 5U and 6U | [side-solid-5u.stl](stl/structure/side-solid-5u.stl), [side-solid-6u.stl](stl/structure/side-solid-6u.stl) | |
+| Handles, instead of the top rails | [handle.stl](stl/structure/handle.stl) | Same holes and screws; 16.25 mm tall, with a 9.5 mm grip opening |
 
 ## Modules
 
@@ -88,7 +89,7 @@ Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribb
 
 | Item | Qty |
 | --- | --- |
-| M3 x 8 mm button head screws (8 for the structure, 4 per module, 4 for the handles, 4 for the feet) | 36 |
+| M3 x 8 mm button head screws (8 for the structure, 4 per module, 4 for the top rails, 4 for the feet) | 36 |
 | M3 brass heat-set inserts, 4.6 x 5.7 mm | 36 |
 | M2.5 countersunk screws for the heatsink, 6 or 8 mm depending on the thread left below the heatsink standoff | 4 |
 | Conical rubber feet, 11 mm, with a 3 mm hole and a recessed washer | 4 |
