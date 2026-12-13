@@ -59,8 +59,8 @@ Front panels are 126 mm wide, 2 mm thick, with three mounting slots per U on eac
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
 | Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Measure first: the board with the heatsink mounted and the display board (36 x 44 mm, 33 mm visible area) |
-| Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Measure first: 100 x 98 x 25 mm |
-| Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart |
+| Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Checked on a TL-SG105E: 100 x 99 x 25 mm, no feet. Fits a body up to 100.8 mm wide and 25.2 mm tall |
+| Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart, 5.3 mm wide for the fan screws that come with Noctua fans (5 mm thread, 10 mm long) |
 | Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Measure first: the display board slides tight into its rails |
 
 Options:
@@ -75,8 +75,8 @@ Options:
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
 | Charger holder, at the back, with a comb for the power cables | [charger-holder.stl](stl/accessories/charger-holder.stl) | 1 | Measure first: charger 80.8 x 88 x 34.8 mm and the flat USB-C cable (8 x 1.2 mm) |
-| Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Measure first: cable thickness |
-| Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | Measure first: cable thickness |
+| Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
+| Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
 | Cable clips, 5 mm, upright | [cable-clip-5.stl](stl/accessories/cable-clip-5.stl) | 2 | Measure first: cable thickness |
 | Cable clips, 5 mm, flat | [cable-clip-5-flat.stl](stl/accessories/cable-clip-5-flat.stl) | 3 | Measure first: cable thickness |
 | Ribbon clips, upright | [ribbon-clip.stl](stl/accessories/ribbon-clip.stl) | 2 | Measure first: ribbon 8 x 1.2 mm |
@@ -92,7 +92,7 @@ Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribb
 | M3 x 8 mm button head screws (8 for the structure, 4 per module, 4 for the top rails, 4 for the feet) | 36 |
 | M3 brass heat-set inserts, 4.6 x 5.7 mm | 36 |
 | M2.5 countersunk screws for the heatsink, 6 or 8 mm depending on the thread left below the heatsink standoff | 4 |
-| Conical rubber feet, 11 mm, with a 3 mm hole and a recessed washer | 4 |
+| Conical rubber feet, 11 mm, 6 mm tall, with a 3.5 mm hole and a washer recessed 2.5 mm | 4 |
 
 ## Assembly notes
 
