@@ -19,7 +19,7 @@ Pictures and a turning, exploding video of the assembled rack are in [docs/media
 | Sides | Vented sides | 0.2 mm | 3 | 5 | 20% |
 | Modules | Node, switch, fans, status panel, switch with status, blanks | 0.2 mm | 3 | 5 | 25%, gyroid |
 | Holders | Charger holder, keyboard holder | 0.2 mm | 4 | 5 | 30%, gyroid |
-| Small parts | Cable and ribbon clips, ribbon fold support | 0.16 mm | 3 | 5 | 100% |
+| Small parts | Cable and ribbon clips, ribbon fold support, LED strip holder | 0.16 mm | 3 | 5 | 100% |
 
 On the bed:
 
@@ -28,13 +28,13 @@ On the bed:
 - Smooth PEI: glue stick as a release layer. Textured PEI: as is. Clean the bed with isopropyl alcohol.
 - Print the node and the switch alone or with room around them. Print all 11 clips together; with only a few, turn on the minimum layer time. Group the accent color parts to change filament once.
 
-The parts listed below, without the options, weigh about 420 g as solid PETG: about 374 g in the main color and 46 g in the accent color (top rails, clips, ribbon parts and keyboard holder). Real use is lower and comes from the slicer.
+The parts listed below, without the options, weigh about 423 g as solid PETG: about 374 g in the main color and 49 g in the accent color (top rails, clips, ribbon parts, keyboard holder and LED strip holder). Real use is lower and comes from the slicer.
 
 ## Structure
 
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
-| Base, vented, with SSD cradle | [base-vented-ssd.stl](stl/structure/base-vented-ssd.stl) | 1 | Measure first: SSD enclosure up to 108 x 34 x 11.5 mm, lying flat, connector to the right (front view) |
+| Base, vented, with SSD cradle | [base-vented-ssd.stl](stl/structure/base-vented-ssd.stl) | 1 | Checked on an ORICO TCM2F-C3 enclosure (108.1 x 35 x 12 mm). The cradle takes an enclosure up to 109 x 36 mm, lying flat, connector to the right (front view) |
 | Top, vented, with "charmlab" on the front chamfer | [top-vented-charmlab.stl](stl/structure/top-vented-charmlab.stl) | 1 | |
 | Columns, 5U | [column-5u.stl](stl/structure/column-5u.stl) | 4 | |
 | Sides, vented, 5U | [side-vented-5u.stl](stl/structure/side-vented-5u.stl) | 2 | |
@@ -58,10 +58,10 @@ Front panels are 126 mm wide, 2 mm thick, with three mounting slots per U on eac
 
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
-| Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Measure first: the board with the heatsink mounted and the display board (36 x 44 mm, 33 mm visible area) |
+| Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Checked with a ROCK Pi 4B+ on an AE002 heatsink: 59.3 mm wide with the HDMI port, 32.5 mm tall, ports 2 mm past the heatsink; and a GC9A01 1.28" display board of 36.5 x 44.5 mm with the glass 1.8 mm over the board. Measure first: the SSD ribbon, which passes the notch on the right of the board bay (8 x 1.2 mm) |
 | Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Checked on a TL-SG105E: 100 x 99 x 25 mm, no feet. Fits a body up to 100.8 mm wide and 25.2 mm tall |
 | Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart, 5.3 mm wide for the fan screws that come with Noctua fans (5 mm thread, 10 mm long) |
-| Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Measure first: the display board slides tight into its rails |
+| Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Checked with an ST7789P3 2.25" 76x284 board: 73.1 x 21.1 mm, 4 mm thick with the display case. The rail on the pin end overlaps the board by 0.3 mm, clear of the solder holes 0.9 mm from the end. The 5 mm LED (6 mm flange) goes in a 5.3 mm sleeve, and the ESP32-C3 SuperMini (18.2 mm wide, 24.1 mm with the USB-C) lies in its tray with the USB-C end open for the cable plug |
 
 Options:
 
@@ -81,7 +81,8 @@ Options:
 | Cable clips, 5 mm, flat | [cable-clip-5-flat.stl](stl/accessories/cable-clip-5-flat.stl) | 3 | Measure first: cable thickness |
 | Ribbon clips, upright | [ribbon-clip.stl](stl/accessories/ribbon-clip.stl) | 2 | Measure first: ribbon 8 x 1.2 mm |
 | Ribbon fold support | [ribbon-fold-support.stl](stl/accessories/ribbon-fold-support.stl) | 1 | Measure first: ribbon 8 x 1.2 mm |
-| Keyboard holder, outside the left side | [keyboard-holder.stl](stl/accessories/keyboard-holder.stl) | 1 | Measure first: keyboard 138 x 76 x 15 mm |
+| Keyboard holder, outside the left side | [keyboard-holder.stl](stl/accessories/keyboard-holder.stl) | 1 | Checked with an MK01 keyboard (139 x 77 x 15 mm). It stands with the receiver end down, so the charging port and the power switch stay on top |
+| LED strip holder, under the middle of the top | [led-strip-holder.stl](stl/accessories/led-strip-holder.stl) | 1 | For a 10 mm WS2812B strip, 6 LEDs. Stick the strip under it, LEDs down; the input end is the one opposite the engraved arrow, on the right (front view). Its pins press into the top honeycomb |
 
 Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribbon running horizontally.
 
@@ -91,7 +92,7 @@ Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribb
 | --- | --- |
 | M3 x 8 mm button head screws (8 for the structure, 4 per module, 4 for the top rails, 4 for the feet) | 36 |
 | M3 brass heat-set inserts, 4.6 x 5.7 mm | 36 |
-| M2.5 countersunk screws for the heatsink, 6 or 8 mm depending on the thread left below the heatsink standoff | 4 |
+| M2.5 x 8 countersunk screws for the heatsink, in its two front holes (the back holes keep only about 1 mm of thread below the standoffs) | 2 |
 | Conical rubber feet, 11 mm, 6 mm tall, with a 3.5 mm hole and a washer recessed 2.5 mm | 4 |
 
 ## Assembly notes

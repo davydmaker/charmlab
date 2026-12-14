@@ -30,6 +30,7 @@
   {"file": "accessories/ribbon-clip.stl", "name": "Ribbon clip", "group": "accessories", "color": "#c62828", "explode": [-30, 0, 0], "matrix": [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, -0.0, 0.0, 67.56, 42.07717, -2.55, 1.0]},
   {"file": "accessories/ribbon-clip.stl", "name": "Ribbon clip", "group": "accessories", "color": "#c62828", "explode": [-30, 0, 0], "matrix": [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, -0.0, 0.0, 67.56, 81.56793, -2.55, 1.0]},
   {"file": "accessories/ribbon-fold-support.stl", "name": "Ribbon fold support", "group": "accessories", "color": "#c62828", "explode": [-30, 0, 0], "matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -67.56, 99.8, -2.55, 1.0]},
-  {"file": "accessories/keyboard-holder.stl", "name": "Keyboard holder", "group": "accessories", "color": "#c62828", "explode": [-40, 0, 0], "matrix": [-1.0, 0.0, -0.0, 0.0, -0.0, 0.0, 1.0, 0.0, 0.0, 1.0, -0.0, 0.0, -69.56, 0.0, 0.0, 1.0]}
+  {"file": "accessories/keyboard-holder.stl", "name": "Keyboard holder", "group": "accessories", "color": "#c62828", "explode": [-40, 0, 0], "matrix": [-1.0, 0.0, -0.0, 0.0, -0.0, 0.0, 1.0, 0.0, 0.0, 1.0, -0.0, 0.0, -69.56, 0.0, 0.0, 1.0]},
+  {"file": "accessories/led-strip-holder.stl", "name": "LED strip holder", "group": "accessories", "color": "#c62828", "explode": [0, 60, 0], "matrix": [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.36, 138.625, 0.5092, 1.0]}
  ]
 }
