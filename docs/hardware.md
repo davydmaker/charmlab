@@ -63,7 +63,7 @@ Outside the node, on Cloudflare Workers (free plan):
 | VCC | 1 | 3.3 V |
 | GND | 6 | GND |
 | SCL | 7 | SPI2_CLK (GPIO2_B3) |
-| SDA | 31 | SPI2_TXD (GPIO2_B2) |
+| SDA | 29 | SPI2_TXD (GPIO2_B2) |
 | CS | 33 | SPI2_CSn (GPIO2_B4) |
 | DC | 18 | GPIO4_D4 (`gpiochip4`, line 28) |
 | RES | 22 | GPIO4_D5 (`gpiochip4`, line 29) |

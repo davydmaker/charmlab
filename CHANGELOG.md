@@ -21,6 +21,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - LED strip holder under the middle of the top, for 6 LEDs of a 10 mm WS2812B strip.
 - Node shelf: the heatsink screw holes moved 9.1 mm back, to the measured AE002, and only the two front holes take a screw.
 - The SSD cradle in the base is 1 mm wider, for the measured enclosure (35 mm).
+- Node: the board sits 17 mm deeper, so the up-angled SSD ribbon bends inside the rack; behind a honeycomb front with openings for Ethernet and the two USB 2.0 ports.
+- Round display wiring: SDA goes to header pin 29 (SPI2_TXD), not pin 31 (SPI2_RXD), checked on a ROCK Pi 4B+.
+- Status panel: the left display rail is 0.4 mm thinner, to clear the column.
+- The SSD cradle in the base moved 2.5 mm to the left, to clear the USB-C plug of the ribbon.
+- Ribbon clips sized for the measured 9 x 2 mm SSD ribbon.
 - Fan panel screw holes are 5.3 mm, for the 5 mm screws that come with the fans.
 - Low top rails replace the handles on the top, with the same holes and screws; the handles stay as an option.
 - Honeycomb pins on the clips, ribbon fold support and keyboard holder are 0.1 mm larger (6.05 mm across flats at the base), for a press fit tested on a printed side.
