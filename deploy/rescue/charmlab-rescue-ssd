@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Turns the USB port of the /srv disk off and on. A USB 3.0 disk is noisy at 2.4 GHz and drowns the Wi-Fi of the
+# rescue dongle, so the disk goes away while the dongle is in use.
+# charmlab-rescue.service runs it when the dongle is plugged in and removed. Usage: charmlab-rescue-ssd off|on
+set -euo pipefail
+
+readonly mount=/srv state=/run/charmlab-rescue-ssd
+
+usb_port() {
+  # from the disk up to the USB device, then to the hub port it is plugged into
+  local dir="$1"
+  while [[ $dir != / && ! -e $dir/idVendor ]]; do dir="$(dirname "$dir")"; done
+  [[ -w $dir/port/disable ]] && readlink -f "$dir/port"
+}
+
+start_services() {
+  # without waiting: these jobs are ordered after the stop of the service that runs this script
+  systemctl start --no-block docker.socket docker.service
+  # it stops when its only disk is missing
+  systemctl restart --no-block smartmontools.service || true
+}
+
+off() {
+  local source disk port
+  source="$(findmnt -no SOURCE "$mount" || true)"
+  [[ -n $source ]] || { echo "$mount is not mounted, nothing to do"; return 0; }
+  disk="$(readlink -f "/sys/class/block/$(basename "$source")")"
+  [[ -e $disk/partition ]] && disk="$(dirname "$disk")"
+  port="$(usb_port "$disk")" || { echo "$source is not on a USB port that can be turned off" >&2; return 1; }
+
+  # written first: "on" also has to undo a run that was interrupted half way
+  echo "$port" >"$state"
+  systemctl stop docker.socket docker.service
+  sync
+  if ! umount "$mount"; then
+    # never cut the port under a mounted file system
+    echo "$mount is busy: the disk stays on" >&2
+    rm -f "$state"
+    start_services
+    return 1
+  fi
+  # detach the disk first, so it writes its cache and stops before the port goes off
+  echo 1 >"$disk/device/delete"
+  echo 1 >"$port/disable"
+  echo "disk off ($(basename "$port"))"
+}
+
+on() {
+  local port _
+  [[ -s $state ]] || { echo "the disk was not turned off from here, nothing to do"; return 0; }
+  # a reboot turns the port on by itself
+  [[ "$(systemctl is-system-running || true)" != stopping ]] || return 0
+  if ! mountpoint -q "$mount"; then
+    # off and on, for a run interrupted after the disk was detached and before the port went off
+    port="$(<"$state")"
+    echo 1 >"$port/disable"
+    sleep 1
+    echo 0 >"$port/disable"
+  fi
+  for _ in {1..60}; do
+    # mount reports success for a missing disk with "nofail" in fstab, so only the mount point counts
+    mountpoint -q "$mount" || mount "$mount" 2>/dev/null || true
+    if mountpoint -q "$mount"; then
+      rm -f "$state"
+      start_services
+      echo "disk on, services started"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "the disk did not come back in 60 seconds" >&2
+  return 1
+}
+
+[[ $EUID -eq 0 ]] || { echo "run with sudo" >&2; exit 77; }
+case "${1:-}" in
+  off | on) "$1" ;;
+  *) echo "usage: $0 off|on" >&2; exit 64 ;;
+esac

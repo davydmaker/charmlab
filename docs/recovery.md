@@ -49,13 +49,14 @@ flowchart LR
 
 Use:
 
-1. Plug the dongle into the lower USB 2.0 port.
+1. Plug the dongle into a USB 2.0 port and wait about 20 seconds: the node stops Docker, unmounts the SSD and turns its USB port off.
 2. Join the `rock-rescue` Wi-Fi network from your computer. It has no internet while connected.
 3. `nc -v 192.168.4.1 23`, press Enter, log in with `<user>` and its password.
-4. When done: `exit`, Ctrl+C in `nc`, rejoin the home network and unplug the dongle.
+4. When done: `exit`, Ctrl+C in `nc`, rejoin the home network and unplug the dongle. The SSD and Docker come back by themselves, without a reboot.
 
 - On macOS, the terminal app needs the Local Network permission (System Settings, Privacy & Security, Local Network).
 - Use `nc`, not `telnet`: `telnet` sends negotiation bytes that end up in the login prompt.
+- Why the SSD goes off: USB 3.0 devices emit noise at 2.4 GHz. With the SSD on, a phone beside the node could not join `rock-rescue`, and a computer in the same room did not see it; with its port off, the signal was about -30 dBm. Services in Docker stop while the dongle is in. The SSD stays on if something on `/srv` is busy: `systemctl status charmlab-rescue`.
 - Computer cannot join `rock-rescue`: unplug the dongle, wait 5 seconds and plug it back.
 
 One-time setup on the node, after installation:
@@ -66,24 +67,20 @@ One-time setup on the node, after installation:
 udevadm info -q property -n /dev/ttyACM0 | grep -E "ID_VENDOR_ID|ID_MODEL_ID|ID_SERIAL_SHORT"
 ```
 
-2. Copy [deploy/udev/99-rescue-serial.rules.example](../deploy/udev/99-rescue-serial.rules.example) to `/etc/udev/rules.d/99-rescue-serial.rules`, replacing `<dongle-serial>`.
-3. Install the login override:
+2. Install the udev rule, the login override and the service that turns the SSD off, with that serial number:
 
 ```bash
-sudo install -d /etc/systemd/system/serial-getty@ttyrescue.service.d
-sudo install -m 0644 deploy/systemd/serial-getty@ttyrescue.service.d/10-baud.conf /etc/systemd/system/serial-getty@ttyrescue.service.d/
-sudo systemctl daemon-reload
-sudo udevadm control --reload
+sudo deploy/install-rescue-dongle.sh <dongle-serial>
 ```
 
-4. Unplug and plug the dongle, then check:
+3. Unplug and plug the dongle, then check:
 
 ```bash
 ls -l /dev/ttyrescue
 systemctl is-active serial-getty@ttyrescue.service
 ```
 
-5. Test a login from your computer once and store the dongle.
+4. Test a login from your computer once and store the dongle.
 
 - Strong password for `<user>`; root has a password (Armbian asks for it on first login).
 - Never enable automatic login on this `getty`.

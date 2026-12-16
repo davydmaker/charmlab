@@ -40,4 +40,5 @@ constexpr uint8_t kStripBrightness = 60;
 
 // Network
 constexpr uint32_t kPollMs = 10000;
+constexpr uint32_t kWifiCheckMs = 250;  // while not connected, so the first answer comes right after the Wi-Fi
 constexpr uint16_t kHttpTimeoutMs = 5000;

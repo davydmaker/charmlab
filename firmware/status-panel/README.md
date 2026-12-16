@@ -48,6 +48,10 @@ pio run -t upload                                # over USB, without OTA
 pio device monitor                               # serial log
 ```
 
+A new board may restart in a loop and drop the USB port. Hold BOOT while plugging it in, flash, then unplug it and plug it again without BOOT.
+
+The serial log shows `node: ok` and the text of the display, so the firmware can be tested before the display is soldered.
+
 OTA is off in the default build. To update over Wi-Fi:
 
 ```bash

@@ -1,0 +1,12 @@
+[Unit]
+Description=Turn the SSD off while the rescue dongle is plugged in
+BindsTo=dev-ttyrescue.device
+After=dev-ttyrescue.device srv.mount docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/charmlab-rescue-ssd off
+# StopPost and not Stop: it also runs when the dongle leaves before "off" ends
+ExecStopPost=/usr/local/sbin/charmlab-rescue-ssd on
+TimeoutStopSec=90

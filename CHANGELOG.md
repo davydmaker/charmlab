@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Firewall: SSH also over IPv6 link-local addresses.
 - `node/charmlab-status/install.sh`: installs and updates the status service with one command.
 - `charmlab-status` shows the Wi-Fi address when the node has no wired one.
+- `deploy/install-rescue-dongle.sh`: sets up the node side of the rescue dongle with one command.
+- Rescue dongle: the node turns the USB 3.0 SSD off while the dongle is plugged in, because its noise at 2.4 GHz drowns the dongle's Wi-Fi, and turns it and Docker back on when the dongle leaves.
+- Status panel: reads the node as soon as the Wi-Fi connects, and reports the connection and the screen on the serial port.
 - The display, the status panel and the alerts are in English by default; Brazilian Portuguese stays as an option.
 - `charmlab-status` runs every check right after it starts, not only after the first minute of uptime.
 - 3D-printed 5" rack: structure, modules and accessories, with an interactive 3D viewer on the docs site.

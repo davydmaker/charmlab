@@ -59,17 +59,34 @@ void connectWifi() {
   WiFi.begin(kWifiSsid, kWifiPassword);
 }
 
+// One line on the USB serial port when the connection or the answer of the node changes.
+void logNetwork(bool connected, int httpCode, bool parsed) {
+  static int last = -1;
+  const int state = !connected ? 0 : httpCode != HTTP_CODE_OK ? 1 : parsed ? 3 : 2;
+  if (state == last) return;
+  last = state;
+  if (state == 0) Serial.printf("wifi: not connected (status %d)\n", (int)WiFi.status());
+  if (state == 1) Serial.printf("node: no answer (http %d), panel at %s, %d dBm\n", httpCode, WiFi.localIP().toString().c_str(), WiFi.RSSI());
+  if (state == 2) Serial.println("node: answer not understood");
+  if (state == 3) Serial.printf("node: ok, panel at %s, %d dBm\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
+}
+
 void networkTask(void*) {
   for (;;) {
-    if (WiFi.status() == WL_CONNECTED) {
+    const bool connected = WiFi.status() == WL_CONNECTED;
+    int httpCode = 0;
+    bool parsed = false;
+    if (connected) {
       HTTPClient http;
       http.setConnectTimeout(kHttpTimeoutMs);
       http.setTimeout(kHttpTimeoutMs);
       if (http.begin(kStatusUrl)) {
-        if (http.GET() == HTTP_CODE_OK) {
+        httpCode = http.GET();
+        if (httpCode == HTTP_CODE_OK) {
           String body = http.getString();
           panel::Status s;
           if (panel::parseStatus(body.c_str(), body.length(), s)) {
+            parsed = true;
             xSemaphoreTake(inboxLock, portMAX_DELAY);
             inbox = s;
             inboxFull = true;
@@ -79,7 +96,8 @@ void networkTask(void*) {
         http.end();
       }
     }
-    vTaskDelay(pdMS_TO_TICKS(kPollMs));
+    logNetwork(connected, httpCode, parsed);
+    vTaskDelay(pdMS_TO_TICKS(connected ? kPollMs : kWifiCheckMs));
   }
 }
 
@@ -182,6 +200,7 @@ void loop() {
   const panel::Screen s = logic.screen(now);
   if (first || !sameScreen(s, shown)) {
     draw(s);
+    Serial.printf("screen: %s | %s\n", s.headline.c_str(), s.detail.c_str());
     shown = s;
     first = false;
   }
