@@ -12,7 +12,7 @@ On the node, from a copy of this repository:
 sudo node/charmlab-status/install.sh
 ```
 
-[install.sh](install.sh) installs the Debian packages, creates the `charmlab` user and its directories, installs the code in `/opt/charmlab-status`, the udev rule and the systemd unit, and turns on the display bus (reboot when it asks). It writes the files in `/etc/charmlab/` only when they do not exist: the SSD UUID comes from the disk mounted on `/srv`, `HEALTH_TOKEN` is generated, and alerts stay off until the endpoint and `ALERTS_TOKEN` are set. Run it again to update the code.
+[install.sh](install.sh) installs the Debian packages, creates the `charmlab` user and its directories, installs the code in `/opt/charmlab-status`, the udev rule and the systemd unit, and turns on the display bus (reboot when it asks). It writes the files in `/etc/charmlab/` only when they do not exist: the SSD UUID comes from the disk mounted on `/srv`, `HEALTH_TOKEN` is generated, and alerts stay off until [set-alerts.sh](set-alerts.sh) sets the endpoint and `ALERTS_TOKEN` ([charmlab-alerts](../../workers/charmlab-alerts/README.md#deployment)). Run it again to update the code.
 
 Edit the configuration with `sudo nano /etc/charmlab/<file>`, then `sudo systemctl restart charmlab-status`. Check once, without the display and without sending alerts:
 

@@ -12,6 +12,7 @@ Thumbs.db
 !*.env.example
 !.env.example
 .dev.vars
+.alerts-token
 secrets.h
 secrets.toml
 *.local.md

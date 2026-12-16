@@ -1,4 +1,4 @@
-import { type Alert, type Level, formatAlert } from "./alert";
+import { type Alert, type Level, formatAlert, formatTelegram } from "./alert";
 
 export type ChannelName = "telegram" | "email" | "whatsapp";
 
@@ -48,7 +48,8 @@ async function sendTelegram(env: Env, alert: Alert, fetch: Fetch): Promise<void>
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       chat_id: env.TELEGRAM_CHAT_ID,
-      text: formatAlert(alert),
+      text: formatTelegram(alert),
+      parse_mode: "HTML",
       disable_web_page_preview: true,
       disable_notification: alert.level === "resolved",
     }),

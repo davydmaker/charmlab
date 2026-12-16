@@ -101,7 +101,7 @@ class Service:
         r = self.reader.readings
         problems = [] if self.starting else self.evaluator.evaluate(r, now)
         if not self.starting and self.alerting:
-            self.alerts.update(problems, now, online=bool(r.internet_ok))
+            self.alerts.update(problems, now, online=bool(r.internet_ok), temp_c=r.temp_c)
         status = build_status(r, problems, self.alerts, self.config, self.starting)
         with self.lock:
             self.problems, self.status = problems, status

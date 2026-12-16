@@ -47,6 +47,7 @@ Each problem has a single source, so it is reported once.
 - Slow blink: once per second. Fast blink: four times per second.
 - Several problems: the LED shows the most severe one and the panel cycles through all texts every 3 seconds.
 - Panel button: a short press shows the next problem; holding it for 2 seconds acknowledges (the LED stops blinking and stays solid until a new problem appears); holding it for 5 seconds turns the panel screen and the rack light off or on, while the LED keeps showing the state.
+- Each alert says since when and what to do about it.
 - Each problem alerts once when it starts and once when it ends (`resolved`), with its duration. A problem that persists alerts again every 6 hours.
 - Without internet, `charmlab-status` queues the alerts and sends them as one summary when the connection is back.
 - Services marked `exposed = true` are shown on the panel but only UptimeFlare alerts for them.
@@ -59,7 +60,7 @@ Each problem has a single source, so it is reported once.
 
 ## charmlab-alerts Worker
 
-- Address: `alerts.<domain>`, `POST /alerts` with `Authorization: Bearer <token>`. Contract in [status-api.md](status-api.md#post-alerts).
+- Address: `charmlab-alerts.<account>.workers.dev`, or `alerts.<domain>` with a custom domain. `POST /alerts` with `Authorization: Bearer <token>`. Contract in [status-api.md](status-api.md#post-alerts).
 - Code and deployment: [workers/charmlab-alerts/](../workers/charmlab-alerts/).
 
 ## UptimeFlare

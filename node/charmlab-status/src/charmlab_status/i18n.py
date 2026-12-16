@@ -12,13 +12,43 @@ TEXTS: dict[str, dict[str, str]] = {
     "backup": {"en": "Backup late", "pt-BR": "Backup atrasado"},
     "internet": {"en": "No internet", "pt-BR": "Sem internet"},
     "starting": {"en": "Starting", "pt-BR": "Iniciando"},
-    "since": {"en": "{host}: {text} since {time}", "pt-BR": "{host}: {text} desde {time}"},
-    "still": {"en": "{host}: {text}, still going after {duration}", "pt-BR": "{host}: {text}, continua depois de {duration}"},
-    "resolved": {"en": "{host}: {text} resolved after {duration}", "pt-BR": "{host}: {text} resolvido depois de {duration}"},
+    "since": {"en": "{host}, since {time}", "pt-BR": "{host}, desde {time}"},
+    "still": {"en": "{host}, still going after {duration}", "pt-BR": "{host}, continua depois de {duration}"},
+    "resolved": {"en": "{host}, after {duration}", "pt-BR": "{host}, depois de {duration}"},
     "resolved_title": {"en": "Resolved: {text}", "pt-BR": "Resolvido: {text}"},
+    "field_node": {"en": "Node", "pt-BR": "Nó"},
+    "field_since": {"en": "Since", "pt-BR": "Desde"},
+    "field_duration": {"en": "Duration", "pt-BR": "Duração"},
+    "field_temperature": {"en": "Temperature", "pt-BR": "Temperatura"},
     "offline_title": {"en": "{count} alerts while offline", "pt-BR": "{count} alertas sem internet"},
     "all_good": {"en": "All good", "pt-BR": "Tudo certo"},
 }
+
+
+# What to do about a problem, by the first part of its id; goes in the alert, not on the displays
+HINTS: dict[str, dict[str, str]] = {
+    "ssd": {
+        "en": "Docker is down with it. Check the cable of the SSD, then reboot the node.",
+        "pt-BR": "O Docker parou junto. Confira o cabo do SSD e reinicie o nó.",
+    },
+    "docker": {
+        "en": "Every service is down. Try: `sudo systemctl restart docker`",
+        "pt-BR": "Todos os serviços pararam. Tente: `sudo systemctl restart docker`",
+    },
+    "temp": {"en": "Check the fans and the air around the rack.", "pt-BR": "Confira as ventoinhas e o ar em volta do rack."},
+    "disk": {"en": "Free some space before it fills up.", "pt-BR": "Libere espaço antes que encha."},
+    "service": {"en": "Check its log on the node.", "pt-BR": "Veja o log dele no nó."},
+    "tunnel": {
+        "en": "Public addresses are unreachable. Try: `sudo systemctl restart cloudflared`",
+        "pt-BR": "Os endereços públicos estão fora do ar. Tente: `sudo systemctl restart cloudflared`",
+    },
+    "backup": {"en": "See why with: `journalctl -u charmlab-backup`", "pt-BR": "Veja o motivo com: `journalctl -u charmlab-backup`"},
+}
+
+
+def hint(problem_id: str, language: str) -> str:
+    entry = HINTS.get(problem_id.split(":")[0].split("-")[0], {})
+    return entry.get(language, entry.get("en", ""))
 
 
 def t(key: str, language: str, **values: object) -> str:

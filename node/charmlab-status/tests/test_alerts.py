@@ -1,8 +1,11 @@
 import json
+import re
 
 import pytest
 
+from charmlab_status import alerts
 from charmlab_status.alerts import Alert, AlertManager, SendError
+from charmlab_status.i18n import hint
 from charmlab_status.problems import Problem
 
 SSD = Problem("ssd", "critical", "SSD disconnected", "red", "fast", True)
@@ -35,14 +38,14 @@ def test_start_repeat_resolve(box, tmp_path):
     m = manager(box, tmp_path)
     m.update([SSD], 0, True)
     assert [a.level for a in box.sent] == ["critical"] and box.sent[0].title == "SSD disconnected"
-    assert "rock-01: SSD disconnected since" in box.sent[0].message
+    assert re.fullmatch(r"rock-01, since \d\d:\d\d\n\nDocker is down with it\. .+", box.sent[0].message)
     m.update([SSD], 3600, True)
     assert len(box.sent) == 1
     m.update([SSD], 6 * 3600, True)
-    assert box.sent[-1].message == "rock-01: SSD disconnected, still going after 6 h"
+    assert box.sent[-1].message.startswith("rock-01, still going after 6 h\n\n")
     m.update([], 6 * 3600 + 720, True)
     assert box.sent[-1].level == "resolved"
-    assert box.sent[-1].message == "rock-01: SSD disconnected resolved after 6 h 12 min"
+    assert box.sent[-1].message == "rock-01, after 6 h 12 min"
 
 
 def test_escalation_alerts_again(box, tmp_path):
@@ -94,4 +97,59 @@ def test_portuguese_messages(box, tmp_path):
     m.update([p], 0, True)
     m.update([], 90, True)
     assert box.sent[1].title == "Resolvido: SSD desconectado"
-    assert box.sent[1].message == "rock-01: SSD desconectado resolvido depois de 1 min"
+    assert box.sent[1].message == "rock-01, depois de 1 min"
+
+
+def test_every_alerting_problem_says_what_to_do():
+    for problem_id in ("ssd", "docker", "temp", "disk-emmc", "disk-ssd", "service:web-app", "tunnel", "backup"):
+        assert hint(problem_id, "en") and hint(problem_id, "pt-BR"), problem_id
+    assert hint("unknown", "en") == ""
+
+
+def test_alerts_carry_short_facts(box, tmp_path):
+    m = manager(box, tmp_path)
+    m.update([SSD], 0, True, temp_c=51.4)
+    m.update([], 240, True)
+    names = [[f["name"] for f in a.fields] for a in box.sent]
+    assert names == [["Node", "Since", "Temperature"], ["Node", "Duration"]]
+    assert box.sent[0].fields[2]["value"] == "51 °C" and box.sent[1].fields[1]["value"] == "4 min"
+
+
+def test_queue_written_by_an_older_version_is_still_sent(box, tmp_path):
+    (tmp_path / "queue.json").write_text(json.dumps([{"level": "warning", "title": "a", "message": "b", "source": "c"}]))
+    manager(box, tmp_path).update([], 0, True)
+    assert box.sent[0].title == "a" and box.sent[0].fields == []
+
+
+def test_failed_delivery_waits_before_the_next_try(tmp_path):
+    tries = []
+
+    def refuse(alert):
+        tries.append(alert)
+        raise SendError("status 403")
+
+    m = manager(refuse, tmp_path)
+    for now in range(0, 60, 5):
+        m.update([SSD], now, True)
+    assert len(tries) == 2 and len(m.queue) == 1
+
+
+def test_request_does_not_use_the_default_client_name(monkeypatch):
+    seen = {}
+
+    class Answer:
+        status = 202
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+    def urlopen(request, timeout):
+        seen.update(request.header_items())
+        return Answer()
+
+    monkeypatch.setattr(alerts.urllib.request, "urlopen", urlopen)
+    alerts.http_sender("https://alerts.example/alerts", "x")(Alert("warning", "a", "b"))
+    assert seen["User-agent"].startswith("charmlab-status/")

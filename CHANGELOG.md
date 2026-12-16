@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Firewall: SSH also over IPv6 link-local addresses.
 - `node/charmlab-status/install.sh`: installs and updates the status service with one command.
 - `charmlab-status` shows the Wi-Fi address when the node has no wired one.
+- Alerts say what to do about the problem, and Telegram messages look like a status card, with a circle per level.
+- `charmlab-status` sends alerts under its own client name, because Cloudflare refuses the default one of Python, and waits 30 seconds after a failed delivery.
+- `charmlab-alerts`: `npm run setup` deploys the Worker, finds the Telegram chat, sets the secrets and sends a test alert; `set-alerts.sh` turns the alerts on in the node.
 - `deploy/install-tailscale.sh`: installs Tailscale and connects the node with one command.
 - Rescue dongle: a page that opens by itself on the phone, with ready-made repairs and a simple terminal, for people who do not use one.
 - `charmlab-rescue`: a fixed list of repairs for a node without network (status, network, Wi-Fi, SSH, firewall for 10 minutes, logs, power).

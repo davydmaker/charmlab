@@ -43,19 +43,24 @@ curl -i http://localhost:8787/alerts \
 
 ## Deployment
 
-1. Enable Email Routing on `<domain>` and verify the destination address.
-2. Set the secrets:
-
 ```bash
-npx wrangler secret put ALERTS_TOKEN       # openssl rand -hex 32
-npx wrangler secret put TELEGRAM_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-npx wrangler secret put CALLMEBOT_PHONE    # with country code, such as +55...
-npx wrangler secret put CALLMEBOT_KEY
-npx wrangler secret put EMAIL_FROM         # alerts@<domain>
-npx wrangler secret put EMAIL_TO
+npx wrangler login
+npm run setup
 ```
 
-3. `npm run deploy`.
-4. In the dashboard, add the custom domain `alerts.<domain>` to the Worker.
-5. Send the test request above to `https://alerts.<domain>/alerts`.
+`setup` deploys the Worker, asks for the channels you want, sets the secrets and sends a test alert. Leave a channel empty to skip it, and run it again to add one later. Nothing secret is shown on the screen.
+
+| Channel | Before running |
+| --- | --- |
+| Telegram | Create a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and keep its token. The chat is found by a code that you send to the bot |
+| Email | Enable Email Routing on `<domain>` and verify the destination address |
+| WhatsApp | Get an API key from CallMeBot |
+
+It also creates `ALERTS_TOKEN` and saves it in `.alerts-token`, ignored by git. Send it to the node, which deletes the file after reading it:
+
+```bash
+scp .alerts-token <user>@<rock-01-ip>:
+ssh -t <user>@<rock-01-ip> 'sudo charmlab/node/charmlab-status/set-alerts.sh https://charmlab-alerts.<account>.workers.dev/alerts .alerts-token'
+```
+
+Optional: in the dashboard, add the custom domain `alerts.<domain>` to the Worker and run `set-alerts.sh` with that address.

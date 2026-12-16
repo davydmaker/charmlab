@@ -64,14 +64,16 @@ Host: alerts.<domain>
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{ "level": "critical", "title": "SSD disconnected", "message": "rock-01: /srv missing since 14:32", "source": "charmlab-status" }
+{ "level": "critical", "title": "SSD disconnected", "message": "rock-01, since 14:32\n\nCheck the cable of the SSD.", "source": "charmlab-status",
+  "fields": [ { "name": "Node", "value": "rock-01" }, { "name": "Since", "value": "14:32" } ] }
 ```
 
 | Field | Rules |
 | --- | --- |
 | `level` | `critical`, `warning` or `resolved` |
 | `title` | 1 to 120 characters |
-| `message` | 1 to 2000 characters |
+| `message` | 1 to 2000 characters. The text after the first blank line is what to do; Telegram shows commands between backticks as code |
+| `fields` | Optional, up to 8 facts of one line: `name` up to 32 characters, `value` up to 120. Telegram shows them instead of the first part of `message` |
 | `source` | 1 to 64 characters: letters, digits, `.`, `_` and `-` |
 
 Answers:
