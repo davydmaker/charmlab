@@ -28,7 +28,7 @@ On the bed:
 - Smooth PEI: glue stick as a release layer. Textured PEI: as is. Clean the bed with isopropyl alcohol.
 - Print the node and the switch alone or with room around them. Print all 10 clips together; with only a few, turn on the minimum layer time. Group the accent color parts to change filament once.
 
-The parts listed below, without the options, weigh about 426 g as solid PETG: about 378 g in the main color and 48 g in the accent color (top rails, clips, ribbon parts, keyboard holder and LED strip holder). Real use is lower and comes from the slicer.
+The parts listed below, without the options, weigh about 425 g as solid PETG: about 377 g in the main color and 48 g in the accent color (top rails, clips, ribbon parts, keyboard holder and LED strip holder). Real use is lower and comes from the slicer.
 
 ## Structure
 
@@ -58,7 +58,7 @@ Front panels are 126 mm wide, 2 mm thick, with three mounting slots per U on eac
 
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
-| Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Checked with a ROCK Pi 4B+ on an AE002 heatsink: 59.3 mm wide with the HDMI port, 32.5 mm tall, ports 2 mm past the heatsink; and a GC9A01 1.28" display board of 36.5 x 44.5 mm with the glass 1.8 mm over the board. The ports sit 17.5 mm behind the front face, so an up-angled USB-A ribbon plug (8 mm out of the port, 17 mm bend above the ports) turns back inside the rack. A honeycomb front covers the ribbon, with openings for Ethernet (21 x 24 mm) and for the two USB 2.0 ports (22 x 24 mm) |
+| Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Checked with a ROCK Pi 4B+ on an AE002 heatsink: 59.3 mm wide with the HDMI port, 32.5 mm tall, ports 2 mm past the heatsink; and a GC9A01 1.28" display board of 36.5 x 44.5 mm with the glass 1.8 mm over the board. The ports sit 17.5 mm behind the front face, so an up-angled USB-A ribbon plug (8 mm out of the port, 17 mm bend above the ports) turns back inside the rack. A honeycomb front covers the ribbon, with openings for Ethernet (21 x 37 mm) and for the two USB 2.0 ports (22 x 37 mm), tall enough for a finger to reach the latch of the cable or a short USB receiver from below |
 | Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Checked on a TL-SG105E: 100 x 99 x 25 mm, no feet. Fits a body up to 100.8 mm wide and 25.2 mm tall |
 | Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart, 5.3 mm wide for the fan screws that come with Noctua fans (5 mm thread, 10 mm long) |
 | Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Checked with an ST7789P3 2.25" 76x284 board: 73.1 x 21.1 mm, 4 mm thick with the display case. The rail on the pin end overlaps the board by 0.3 mm, clear of the solder holes 0.9 mm from the end. The 5 mm LED (6 mm flange) goes in a 5.3 mm sleeve, and the ESP32-C3 SuperMini (18.2 mm wide, 24.1 mm with the USB-C) lies in its tray with the USB-C end open for the cable plug |
