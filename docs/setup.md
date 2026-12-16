@@ -221,10 +221,20 @@ The script checks the key of the repository, installs Tailscale, accepts connect
 1. In the Tailscale admin console, disable key expiry for `rock-01`.
 2. From outside the home, SSH and admin pages only through Tailscale.
 
-Cloudflare Tunnel, when a service is exposed:
+Cloudflare Tunnel, for the [health address](alerts.md#health-address) of the node and for exposed services:
 
-1. Install `cloudflared` from Cloudflare's Debian repository.
-2. Create the tunnel in the Cloudflare dashboard (Zero Trust, Networks, Tunnels) and install it with `sudo cloudflared service install <token>`.
-3. Each hostname points to `http://127.0.0.1:<port>` of its service.
-4. The tunnel goes out through the Ethernet connection. No open port on the router and no Wi-Fi.
-5. Health address of the node: see [alerts.md](alerts.md#health-address).
+1. In the Cloudflare dashboard, create a tunnel named `rock-01` of the `cloudflared` type and copy its token, the long text that starts with `eyJ`.
+2. On the node, save the token in a file. Paste it, press Enter and then Ctrl+D:
+
+```bash
+install -m 600 /dev/stdin tunnel-token
+```
+
+3. Install and connect. The script checks the key of the repository, keeps the token where only root reads it and deletes the file:
+
+```bash
+sudo deploy/install-tunnel.sh tunnel-token
+```
+
+4. In the tunnel, each hostname points to `http://127.0.0.1:<port>` of its service.
+5. No open port on the router: the tunnel only makes outgoing connections. Prefer Ethernet when services are exposed.

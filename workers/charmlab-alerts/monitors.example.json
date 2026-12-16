@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "time_zone": "<time-zone>",
+  "monitors": [
+    { "name": "rock-01", "url": "https://charmlab.<domain>/health", "after_minutes": 5, "node": true },
+    { "name": "<service>", "url": "https://<service>.<domain>", "after_minutes": 3 }
+  ]
+}

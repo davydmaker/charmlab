@@ -6,3 +6,5 @@ CALLMEBOT_PHONE=<phone-with-country-code>
 CALLMEBOT_KEY=<callmebot-api-key>
 EMAIL_FROM=alerts@<domain>
 EMAIL_TO=<verified-destination-address>
+HEALTH_TOKEN=<health-token-of-the-node>
+MONITORS='<monitors.json-in-one-line>'

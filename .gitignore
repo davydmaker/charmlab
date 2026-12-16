@@ -14,6 +14,8 @@ Thumbs.db
 .dev.vars
 .alerts-token
 .alerts-host
+.health-token
+workers/charmlab-alerts/monitors.json
 secrets.h
 secrets.toml
 *.local.md

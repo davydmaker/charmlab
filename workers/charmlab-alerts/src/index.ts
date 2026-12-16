@@ -1,22 +1,13 @@
 import { parseAlert } from "./alert";
 import { isAuthorized } from "./auth";
-import {
-  ChannelNotConfigured,
-  type ChannelName,
-  type Env,
-  type Fetch,
-  ROUTES,
-  send,
-} from "./channels";
+import type { Env, Fetch } from "./channels";
+import { deliver } from "./deliver";
+import { telegramSender, watcher } from "./watch";
 
 export type { Env } from "./channels";
+export { Watcher } from "./watch";
 
 const MAX_BODY_BYTES = 16 * 1024;
-
-interface Failure {
-  channel: ChannelName;
-  error: string;
-}
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -74,27 +65,7 @@ async function handleAlert(request: Request, env: Env, fetch: Fetch): Promise<Re
     return json(400, { error: "invalid_body", details: parsed.details });
   }
 
-  const channels = ROUTES[parsed.alert.level];
-  const results = await Promise.allSettled(
-    channels.map((channel) => send(channel, env, parsed.alert, fetch)),
-  );
-
-  const delivered: ChannelName[] = [];
-  const skipped: ChannelName[] = [];
-  const failed: Failure[] = [];
-  results.forEach((result, index) => {
-    const channel = channels[index] as ChannelName;
-    if (result.status === "fulfilled") {
-      delivered.push(channel);
-    } else if (result.reason instanceof ChannelNotConfigured) {
-      skipped.push(channel);
-    } else {
-      const error = result.reason instanceof Error ? result.reason.message : String(result.reason);
-      console.error(`alert delivery failed on ${channel}: ${error}`);
-      failed.push({ channel, error });
-    }
-  });
-
+  const { delivered, failed, skipped } = await deliver(parsed.alert, env, fetch, telegramSender(env, fetch));
   return json(delivered.length > 0 ? 202 : 502, { delivered, failed, skipped });
 }
 
@@ -117,5 +88,9 @@ export async function handleRequest(
 export default {
   fetch(request, env) {
     return handleRequest(request, env);
+  },
+  async scheduled(_event, env) {
+    if (!env.WATCHER) return;
+    await watcher(env.WATCHER).fetch("https://watcher/watch");
   },
 } satisfies ExportedHandler<Env>;

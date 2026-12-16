@@ -15,12 +15,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "since": {"en": "{host}, since {time}", "pt-BR": "{host}, desde {time}"},
     "still": {"en": "{host}, still going after {duration}", "pt-BR": "{host}, continua depois de {duration}"},
     "resolved": {"en": "{host}, after {duration}", "pt-BR": "{host}, depois de {duration}"},
-    "resolved_title": {"en": "Resolved: {text}", "pt-BR": "Resolvido: {text}"},
     "field_node": {"en": "Node", "pt-BR": "Nó"},
-    "field_since": {"en": "Since", "pt-BR": "Desde"},
-    "field_duration": {"en": "Duration", "pt-BR": "Duração"},
-    "field_temperature": {"en": "Temperature", "pt-BR": "Temperatura"},
-    "offline_title": {"en": "{count} alerts while offline", "pt-BR": "{count} alertas sem internet"},
+    "offline_title": {"en": "Solved while offline: {count}", "pt-BR": "Resolvidos enquanto sem internet: {count}"},
     "all_good": {"en": "All good", "pt-BR": "Tudo certo"},
 }
 
@@ -49,6 +45,25 @@ HINTS: dict[str, dict[str, str]] = {
 def hint(problem_id: str, language: str) -> str:
     entry = HINTS.get(problem_id.split(":")[0].split("-")[0], {})
     return entry.get(language, entry.get("en", ""))
+
+
+# Title of the alert that ends a problem, by the first part of its id; {name} is the rest of the id
+BACK: dict[str, dict[str, str]] = {
+    "ssd": {"en": "SSD is back", "pt-BR": "SSD voltou"},
+    "docker": {"en": "Docker is back", "pt-BR": "Docker voltou"},
+    "temp": {"en": "Temperature is normal", "pt-BR": "Temperatura normal"},
+    "disk": {"en": "{name} has space again", "pt-BR": "{name} com espaço de novo"},
+    "service": {"en": "{name} is back", "pt-BR": "{name} voltou"},
+    "tunnel": {"en": "Tunnel is back", "pt-BR": "Túnel voltou"},
+    "backup": {"en": "Backup is up to date", "pt-BR": "Backup em dia"},
+}
+
+
+def back(problem_id: str, language: str) -> str:
+    kind, _, name = problem_id.partition(":" if ":" in problem_id else "-")
+    entry = BACK.get(kind, {"en": "{name} is back", "pt-BR": "{name} voltou"})
+    name = {"emmc": "eMMC", "ssd": "SSD"}.get(name, name) if kind == "disk" else name or problem_id
+    return entry.get(language, entry["en"]).format(name=name)
 
 
 def t(key: str, language: str, **values: object) -> str:

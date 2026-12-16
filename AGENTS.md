@@ -9,14 +9,13 @@ charmlab is an always-on home server (a ROCK Pi 4B+ node) in a 3D-printed 5" min
 | Path | What it is |
 |---|---|
 | `site/` | Astro Starlight docs site for GitHub Pages, with a three.js viewer of the rack |
-| `workers/charmlab-alerts/` | Cloudflare Worker (TypeScript) that delivers alerts to Telegram, email and WhatsApp |
+| `workers/charmlab-alerts/` | Cloudflare Worker (TypeScript) that delivers alerts to Telegram, email and WhatsApp and checks the node and public addresses from outside |
 | `node/charmlab-status/` | Python service on the node: checks, alerts, round display, `/status` and `/health` |
 | `firmware/status-panel/` | ESP32-C3 firmware (PlatformIO, Arduino) for the status panel |
 | `firmware/rescue-bridge/` | ESP32 firmware for the serial console dongle |
 | `deploy/` | systemd, udev, Docker, SSH, firewall and backup files installed on the node |
 | `docs/` | Guides, copied into the site by `site/scripts/sync.mjs` |
 | `hardware/rack-5in/` | Printed parts (STL) and `assembly.json` |
-| `monitoring/uptimeflare/` | External uptime checks |
 
 ## Commands
 

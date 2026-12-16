@@ -11,17 +11,17 @@ type Edge = { id: string; from: string; to: string; label: string; dashed?: bool
 const nodes: Block[] = [
   {
     id: "uptime",
-    title: "UptimeFlare",
+    title: "Outside watch",
     sub: "Checks from outside",
-    detail: "Checks the node's health address and every public address once a minute, from outside the house. It sends a webhook to charmlab-alerts when rock-01 is unreachable for 5 minutes or a public address is down for 3.",
-    guide: "guides/alerts/#uptimeflare",
+    detail: "Checks the node's health address and every public address once a minute, from outside the house. It is part of the charmlab-alerts Worker and alerts when rock-01 is unreachable for 5 minutes or a public address is down for 3.",
+    guide: "guides/alerts/#outside-watch",
     area: "uptime",
   },
   {
     id: "worker",
     title: "charmlab-alerts",
     sub: "Cloudflare Worker",
-    detail: "Receives POST /alerts from charmlab-status and the UptimeFlare webhook, and delivers each alert according to its level.",
+    detail: "Receives POST /alerts from charmlab-status and the problems found by the outside watch, and delivers each alert according to its level.",
     guide: "guides/alerts/#charmlab-alerts-worker",
     area: "worker",
   },
@@ -76,7 +76,7 @@ const nodes: Block[] = [
 ];
 
 const edges: Edge[] = [
-  { id: "webhook", from: "uptime", to: "worker", label: "webhook" },
+  { id: "webhook", from: "uptime", to: "worker", label: "alerts" },
   { id: "deliver", from: "worker", to: "channels", label: "deliver" },
   { id: "tunnel", from: "uptime", to: "access", label: "HTTPS through the tunnel" },
   { id: "alerts", from: "status", to: "worker", label: "POST /alerts" },
@@ -613,7 +613,7 @@ const outside = inGroup(["channels", "panel"]);
         { text: "charmlab-status sends a critical alert with POST /alerts.", nodes: { worker: "active" }, edges: { alerts: "active" } },
         { text: "charmlab-alerts delivers it to Telegram, email and WhatsApp.", nodes: { worker: "done", channels: "done" }, edges: { deliver: "active" } },
         { text: "On its next read of /status, within 10 seconds, the panel blinks red fast and shows SSD disconnected.", nodes: { panel: "alert" }, edges: { poll: "active" }, led: "fast" },
-        { text: "From outside, UptimeFlare finds the public addresses down and, after 3 minutes, sends its own webhook for each one.", nodes: { uptime: "alert" }, edges: { tunnel: "done", services: "fail", webhook: "active" } },
+        { text: "From outside, the watch finds the public addresses down and, after 3 minutes, sends its own alert for each one.", nodes: { uptime: "alert" }, edges: { tunnel: "done", services: "fail", webhook: "active" } },
       ],
     },
     offline: {
@@ -621,8 +621,8 @@ const outside = inGroup(["channels", "panel"]);
       steps: [
         { text: "rock-01 stops: power loss, a freeze or no internet. Nothing on the node can send an alert.", nodes: { access: "down", status: "down", display: "down", docker: "down" }, groups: { node: "down" } },
         { text: "The panel gets no answer for 30 seconds and shows rock-01 not responding, red with a slow blink.", nodes: { panel: "alert" }, edges: { poll: "fail" }, led: "slow" },
-        { text: "UptimeFlare checks the health address through the tunnel once a minute and gets no answer.", nodes: { uptime: "alert" }, edges: { tunnel: "fail" } },
-        { text: "After 5 minutes, UptimeFlare sends a critical webhook to charmlab-alerts.", nodes: { worker: "active" }, edges: { webhook: "active" } },
+        { text: "The outside watch checks the health address through the tunnel once a minute and gets no answer.", nodes: { uptime: "alert" }, edges: { tunnel: "fail" } },
+        { text: "After 5 minutes, the watch hands a critical alert to charmlab-alerts.", nodes: { worker: "active" }, edges: { webhook: "active" } },
         { text: "The alert reaches Telegram, email and WhatsApp straight from Cloudflare, without the node.", nodes: { worker: "done", channels: "done" }, edges: { deliver: "active" } },
       ],
     },

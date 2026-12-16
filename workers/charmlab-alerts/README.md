@@ -1,6 +1,6 @@
 # charmlab-alerts
 
-Cloudflare Worker that receives alerts from `charmlab-status` and UptimeFlare and delivers them to Telegram, email (Cloudflare Email Routing) and WhatsApp (CallMeBot), according to the alert level. Contract: [docs/status-api.md](../../docs/status-api.md#post-alerts). Routing: [docs/alerts.md](../../docs/alerts.md#channels).
+Cloudflare Worker that receives alerts from `charmlab-status`, [checks the node and the public addresses from outside](#outside-watch) and delivers the alerts to Telegram, email (Cloudflare Email Routing) and WhatsApp (CallMeBot), according to the alert level. Contract: [docs/status-api.md](../../docs/status-api.md#post-alerts). Routing: [docs/alerts.md](../../docs/alerts.md#channels).
 
 | Level | Telegram | Email | WhatsApp |
 | --- | --- | --- | --- |
@@ -17,7 +17,10 @@ A channel without its secrets is skipped, not failed. The answer is `202` when a
 | `src/index.ts` | Routing, authentication and delivery fan-out |
 | `src/alert.ts` | Request validation and the text shared by every channel |
 | `src/auth.ts` | Bearer token check in constant time |
-| `src/channels.ts` | Level routing table and the three channels |
+| `src/deliver.ts`, `src/channels.ts` | Level routing table and delivery by email and WhatsApp |
+| `src/telegram.ts` | Telegram cards, one numbered incident per problem |
+| `src/watch.ts` | Outside watch: checks, outages and their alerts |
+| `src/monitors.ts`, `src/texts.ts` | List of monitors, and the texts in English and Brazilian Portuguese |
 | `test/` | Unit tests (Vitest) |
 
 ## Development
@@ -62,6 +65,31 @@ It also creates `ALERTS_TOKEN` and saves it in `.alerts-token`, ignored by git. 
 scp .alerts-token <user>@<rock-01-ip>:
 ssh -t <user>@<rock-01-ip> 'sudo charmlab/node/charmlab-status/set-alerts.sh https://charmlab-alerts.<account>.workers.dev/alerts .alerts-token'
 ```
+
+### Outside watch
+
+Once a minute, the Worker checks the addresses in `monitors.json` and alerts when one stops answering and when it is back. Rules: [docs/alerts.md](../../docs/alerts.md#outside-watch).
+
+1. Copy the example, ignored by git, and fill it in. `language`, `en` or `pt-BR`, is also the language of the Telegram cards, and only the node has `"node": true`:
+
+```bash
+cp monitors.example.json monitors.json
+```
+
+2. Bring the health token from the node. The first command saves it in a file there, the second moves it here:
+
+```bash
+ssh -t <user>@<rock-01-ip> 'umask 077; sudo sed -n "s/^HEALTH_TOKEN=//p" /etc/charmlab/secrets.env > health-token'
+scp <user>@<rock-01-ip>:health-token .health-token && ssh <user>@<rock-01-ip> 'rm health-token'
+```
+
+3. Send both to the Worker. The token file is deleted:
+
+```bash
+npm run monitors
+```
+
+After changing `monitors.json`, run only the last command. The health token stays in the Worker.
 
 ### Own address
 

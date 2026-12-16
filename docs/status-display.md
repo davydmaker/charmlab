@@ -61,7 +61,7 @@ Checks:
 name = "web-app"
 type = "http"            # http: any answer below 500; tcp: port open
 target = "http://127.0.0.1:8081/"
-exposed = true           # shown on the panel; alerts come from UptimeFlare
+exposed = true           # shown on the panel; alerts come from the outside watch
 ```
 
 Display:

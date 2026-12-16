@@ -53,8 +53,7 @@ Outside the node, on Cloudflare Workers (free plan):
 
 | Service | Role |
 | --- | --- |
-| UptimeFlare | Checks the node and every public address from outside, every minute; status page |
-| `charmlab-alerts` | Receives alerts from UptimeFlare and `charmlab-status` and delivers them to Telegram, email and WhatsApp |
+| `charmlab-alerts` | Receives alerts from `charmlab-status`, checks the node and every public address from outside, every minute, and delivers the alerts to Telegram, email and WhatsApp |
 
 ## Round display wiring (GC9A01, SPI2)
 

@@ -2,10 +2,12 @@
 // The alerts token is generated here and saved in .alerts-token (ignored by git), to be sent to the node.
 // Usage: npm run setup
 
-import { spawn } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+
+import { deleteHealthToken, monitorSecrets } from "./monitors.mjs";
+import { wrangler } from "./wrangler.mjs";
 
 const TELEGRAM = process.env.TELEGRAM_API ?? "https://api.telegram.org";
 const TOKEN_FILE = new URL("../.alerts-token", import.meta.url);
@@ -26,20 +28,6 @@ function ask(question, { hidden = false } = {}) {
       resolve(answer.trim());
     });
     asked = true;
-  });
-}
-
-function wrangler(args, input) {
-  return new Promise((resolve, reject) => {
-    const p = spawn("npx", ["wrangler", ...args], { stdio: [input === undefined ? "inherit" : "pipe", "pipe", "inherit"] });
-    let out = "";
-    p.stdout.on("data", (d) => {
-      out += d;
-      process.stdout.write(d);
-    });
-    p.on("error", reject);
-    p.on("close", (code) => (code === 0 ? resolve(out) : reject(new Error(`wrangler ${args[0]} failed`))));
-    if (input !== undefined) p.stdin.end(input);
   });
 }
 
@@ -135,6 +123,7 @@ const alertsToken = existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, "utf8").tr
 writeFileSync(TOKEN_FILE, alertsToken, { mode: 0o600 });
 
 try {
+  const watch = monitorSecrets();
   console.log("==> address");
   const host = await askHost();
   console.log("\n==> deploy");
@@ -144,9 +133,10 @@ try {
   const endpoint = `${base.replace(/\/+$/, "")}/alerts`;
 
   console.log("\n==> channels");
-  const secrets = { ALERTS_TOKEN: alertsToken, ...(await askTelegram()), ...(await askOthers()) };
+  const secrets = { ALERTS_TOKEN: alertsToken, ...watch, ...(await askTelegram()), ...(await askOthers()) };
   console.log("\n==> secrets");
   await wrangler(["secret", "bulk"], JSON.stringify(secrets));
+  deleteHealthToken();
 
   console.log("\n==> test");
   const { delivered, failed, skipped } = await sendTest(endpoint, alertsToken);

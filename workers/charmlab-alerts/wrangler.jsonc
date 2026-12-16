@@ -4,13 +4,18 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  // Every minute, checks from outside the addresses in the MONITORS secret.
+  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "WATCHER", "class_name": "Watcher" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watcher"] }],
   // Email through Cloudflare Email Routing. The sender must be an address on a
   // domain with Email Routing enabled and the recipient a verified destination.
   "send_email": [{ "name": "EMAIL" }],
   // 30 requests per minute per client IP, checked before the token.
   "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
   // Secrets (wrangler secret put <NAME>): ALERTS_TOKEN, TELEGRAM_TOKEN,
-  // TELEGRAM_CHAT_ID, CALLMEBOT_PHONE, CALLMEBOT_KEY, EMAIL_FROM, EMAIL_TO.
+  // TELEGRAM_CHAT_ID, CALLMEBOT_PHONE, CALLMEBOT_KEY, EMAIL_FROM, EMAIL_TO,
+  // MONITORS, HEALTH_TOKEN (both sent by npm run monitors).
   // Own address (charmlab.<domain>/alerts): npm run setup asks for the host and
   // deploys with that route, which also turns the workers.dev address off.
 }

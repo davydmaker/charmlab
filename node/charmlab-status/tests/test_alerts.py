@@ -5,7 +5,7 @@ import pytest
 
 from charmlab_status import alerts
 from charmlab_status.alerts import Alert, AlertManager, SendError
-from charmlab_status.i18n import hint
+from charmlab_status.i18n import back, hint
 from charmlab_status.problems import Problem
 
 SSD = Problem("ssd", "critical", "SSD disconnected", "red", "fast", True)
@@ -31,7 +31,7 @@ def box():
 
 
 def manager(box, tmp_path, lang="en"):
-    return AlertManager(box, lang, "rock-01", 6, tmp_path / "queue.json")
+    return AlertManager(box, lang, "rock-01", 6, tmp_path)
 
 
 def test_start_repeat_resolve(box, tmp_path):
@@ -45,7 +45,8 @@ def test_start_repeat_resolve(box, tmp_path):
     assert box.sent[-1].message.startswith("rock-01, still going after 6 h\n\n")
     m.update([], 6 * 3600 + 720, True)
     assert box.sent[-1].level == "resolved"
-    assert box.sent[-1].message == "rock-01, after 6 h 12 min"
+    assert box.sent[-1].title == "SSD is back" and box.sent[-1].message == "rock-01, after 6 h 12 min"
+    assert {(a.id, a.since) for a in box.sent} == {("rock-01:ssd", 0)}
 
 
 def test_escalation_alerts_again(box, tmp_path):
@@ -62,17 +63,51 @@ def test_non_alerting_problem_is_silent(box, tmp_path):
     assert m.status_entries([NET])[0]["id"] == "internet"
 
 
-def test_offline_queue_becomes_summary(box, tmp_path):
+def queued(tmp_path):
+    return json.loads((tmp_path / "alerts-queue.json").read_text())
+
+
+def test_what_ended_offline_becomes_a_summary(box, tmp_path):
     m = manager(box, tmp_path)
     m.update([SSD, NET], 0, False)
     m.update([NET], 60, False)
     assert box.sent == []
-    assert len(json.loads((tmp_path / "queue.json").read_text())) == 2  # survives a restart
+    assert len(queued(tmp_path)) == 2  # survives a restart
     m.update([], 120, True)
+    assert [(a.level, a.title, a.message) for a in box.sent] == [("resolved", "Solved while offline: 1", "- SSD disconnected")]
+    assert queued(tmp_path) == []
+
+
+def test_what_is_still_going_after_offline_is_a_normal_alert(box, tmp_path):
+    m = manager(box, tmp_path)
+    m.update([SSD, TEMP_W, NET], 0, False)
+    m.update([SSD, TEMP_C, NET], 60, False)
+    m.update([TEMP_C], 120, True)
+    assert [(a.level, a.title) for a in box.sent] == [("critical", "Temperature 82 °C"), ("resolved", "Solved while offline: 1")]
+
+
+def test_end_of_a_known_problem_offline_closes_its_incident(box, tmp_path):
+    m = manager(box, tmp_path)
+    m.update([SSD], 0, True)
+    m.update([NET], 60, False)
+    m.update([], 120, True)
+    assert [(a.level, a.id) for a in box.sent] == [("critical", "rock-01:ssd"), ("resolved", "rock-01:ssd")]
+
+
+def test_restart_remembers_the_open_problems(box, tmp_path):
+    manager(box, tmp_path).update([SSD, TEMP_W], 0, True)
+    m = manager(box, tmp_path)
+    m.update([SSD], 600, True)
+    assert [a.title for a in box.sent] == ["SSD disconnected", "Temperature 74 °C", "Temperature is normal"]
+    assert box.sent[-1].message == "rock-01, after 10 min"
+    assert m.status_entries([SSD])[0]["since"] == 0
+
+
+def test_unreadable_state_starts_empty(box, tmp_path):
+    for name, text in (("alerts-active.json", '{"ssd": {"x": 1}}'), ("alerts-queue.json", "{")):
+        (tmp_path / name).write_text(text)
+    manager(box, tmp_path).update([SSD], 0, True)
     assert len(box.sent) == 1
-    assert box.sent[0].title == "2 alerts while offline" and box.sent[0].level == "critical"
-    assert "- SSD disconnected" in box.sent[0].message and "- Resolved: SSD disconnected" in box.sent[0].message
-    assert json.loads((tmp_path / "queue.json").read_text()) == []
 
 
 def test_failed_send_is_kept(box, tmp_path):
@@ -96,7 +131,7 @@ def test_portuguese_messages(box, tmp_path):
     p = Problem("ssd", "critical", "SSD desconectado", "red", "fast", True)
     m.update([p], 0, True)
     m.update([], 90, True)
-    assert box.sent[1].title == "Resolvido: SSD desconectado"
+    assert box.sent[1].title == "SSD voltou"
     assert box.sent[1].message == "rock-01, depois de 1 min"
 
 
@@ -106,17 +141,15 @@ def test_every_alerting_problem_says_what_to_do():
     assert hint("unknown", "en") == ""
 
 
-def test_alerts_carry_short_facts(box, tmp_path):
-    m = manager(box, tmp_path)
-    m.update([SSD], 0, True, temp_c=51.4)
-    m.update([], 240, True)
-    names = [[f["name"] for f in a.fields] for a in box.sent]
-    assert names == [["Node", "Since", "Temperature"], ["Node", "Duration"]]
-    assert box.sent[0].fields[2]["value"] == "51 °C" and box.sent[1].fields[1]["value"] == "4 min"
+def test_every_alerting_problem_has_an_ending():
+    ids = ("ssd", "docker", "temp", "disk-emmc", "disk-ssd", "service:web-app", "tunnel", "backup")
+    assert [back(i, "en") for i in ids] == ["SSD is back", "Docker is back", "Temperature is normal", "eMMC has space again", "SSD has space again",
+                                            "web-app is back", "Tunnel is back", "Backup is up to date"]
+    assert back("service:web-app", "pt-BR") == "web-app voltou"
 
 
 def test_queue_written_by_an_older_version_is_still_sent(box, tmp_path):
-    (tmp_path / "queue.json").write_text(json.dumps([{"level": "warning", "title": "a", "message": "b", "source": "c"}]))
+    (tmp_path / "alerts-queue.json").write_text(json.dumps([{"level": "warning", "title": "a", "message": "b", "source": "c"}]))
     manager(box, tmp_path).update([], 0, True)
     assert box.sent[0].title == "a" and box.sent[0].fields == []
 

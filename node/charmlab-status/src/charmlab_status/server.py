@@ -1,4 +1,4 @@
-"""HTTP: GET /status for the panel (LAN only, by the firewall) and GET /health for UptimeFlare (through the tunnel)."""
+"""HTTP: GET /status for the panel (LAN only, by the firewall) and GET /health for the outside watch (through the tunnel)."""
 
 from __future__ import annotations
 

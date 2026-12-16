@@ -66,6 +66,7 @@ sudo charmlab-rescue run network-restart
 | `/etc/charmlab/services.toml` | Services to check |
 | `/etc/charmlab/secrets.env` | `ALERTS_TOKEN` and `HEALTH_TOKEN` |
 | `/var/lib/charmlab/alerts-queue.json` | Alerts waiting for the internet to come back |
+| `/var/lib/charmlab/alerts-active.json` | Problems still open, remembered across restarts |
 | `/var/lib/charmlab/temperature.csv` | Temperature every 5 minutes |
 | `/var/lib/charmlab/last-backup` | Written by the backup script; the backup check is off until it exists |
 

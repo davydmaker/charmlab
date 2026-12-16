@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 
 SCHEDULE = (("every_5s", 5), ("every_30s", 30), ("every_60s", 60))
 TEMPERATURE_LOG_S = 300
+BOOT_GRACE_S = 180  # after the node turns on, the longest wait for the services to start and the clock to be right
 
 
 def build_status(r: Readings, problems: list[Problem], alerts: AlertManager, config: Config, starting: bool) -> dict:
@@ -73,16 +74,22 @@ class Service:
         if send is None and alerting:
             log.warning("alerts disabled: endpoint or ALERTS_TOKEN missing")
         self.alerts = AlertManager(send or (lambda alert: None), config.language, self.host, config.repeat_hours,
-                                   config.state_dir / "alerts-queue.json" if alerting else None)
+                                   config.state_dir if alerting else None)
         self.display = display
         self.lock = threading.Lock()
         self.problems: list[Problem] = []
         self.ran: set[str] = set()
+        self.ready = False
         self.status = build_status(self.reader.readings, [], self.alerts, config, True)
 
     @property
     def starting(self) -> bool:
-        return len(self.ran) < len(SCHEDULE)
+        """Until everything is up or the grace time is over, what is not running yet is not a problem."""
+        if not self.ready and len(self.ran) == len(SCHEDULE):
+            r = self.reader.readings
+            up = r.ssd_present is not False and r.docker_active is not False and r.tunnel_active is not False
+            self.ready = (up and r.clock_synced) or r.uptime_s is None or r.uptime_s >= BOOT_GRACE_S
+        return not self.ready
 
     def snapshot(self) -> dict:
         with self.lock:
@@ -101,7 +108,7 @@ class Service:
         r = self.reader.readings
         problems = [] if self.starting else self.evaluator.evaluate(r, now)
         if not self.starting and self.alerting:
-            self.alerts.update(problems, now, online=bool(r.internet_ok), temp_c=r.temp_c)
+            self.alerts.update(problems, now, online=bool(r.internet_ok))
         status = build_status(r, problems, self.alerts, self.config, self.starting)
         with self.lock:
             self.problems, self.status = problems, status

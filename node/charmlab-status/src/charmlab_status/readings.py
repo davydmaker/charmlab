@@ -31,6 +31,7 @@ class Readings:
     ssd: float | None = None  # disk usage of the SSD mount, None when not mounted
     ssd_present: bool | None = None
     uptime_s: int | None = None
+    clock_synced: bool = False
     ip: str | None = None
     eth_mbps: int | None = None
     docker_active: bool | None = None
@@ -147,6 +148,18 @@ def unit_state(unit: str, query: str = "is-active") -> str:
         return "unknown"
 
 
+def system_state() -> str:
+    try:
+        return subprocess.run(["systemctl", "is-system-running"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def clock_synced(root: Path = Path("/")) -> bool:
+    """The board has no clock battery: it starts in the past until systemd-timesyncd reaches a time server."""
+    return (root / "run/systemd/timesync/synchronized").exists()
+
+
 PING_TIME = re.compile(r"time[=<]([\d.]+)")
 
 
@@ -221,9 +234,12 @@ class Reader:
         r.ssd = disk_usage(c.ssd_mount) if r.ssd_present else None
         r.uptime_s = uptime(self.root)
         r.ip, r.eth_mbps = network(self.root)
+        r.clock_synced = clock_synced(self.root)
 
     def every_30s(self) -> None:
         r = self.readings
+        if system_state() == "stopping":
+            return  # services going down with the node are not problems
         r.docker_active = unit_state("docker") == "active"
         r.tunnel_enabled = unit_state("cloudflared", "is-enabled") == "enabled"
         r.tunnel_active = unit_state("cloudflared") == "active" if r.tunnel_enabled else None

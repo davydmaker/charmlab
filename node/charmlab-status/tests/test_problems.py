@@ -59,7 +59,7 @@ def test_services_need_two_failures(config):
     assert e.evaluate(healthy(), 0) == []
     e.update_services({"web-app": False, "db": False})
     p = {x.id: x for x in e.evaluate(healthy(), 0)}
-    assert p["service:db"].alert and not p["service:web-app"].alert  # exposed: UptimeFlare alerts
+    assert p["service:db"].alert and not p["service:web-app"].alert  # exposed: the outside watch alerts
     assert p["service:db"].text == "db down"
     e.update_services({"web-app": True, "db": True})
     assert e.evaluate(healthy(), 0) == []

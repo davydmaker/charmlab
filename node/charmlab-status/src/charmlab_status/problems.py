@@ -74,7 +74,7 @@ class Evaluator:
         if r.backup_age_h is not None and r.backup_age_h > th.backup_warning_hours:
             out.append(Problem("backup", "warning", t("backup", lang), "yellow", "solid", True))
         if r.internet_ok is False:
-            # UptimeFlare reports the node as unreachable; here it only shows and holds the alert queue
+            # the outside watch reports the node as unreachable; here it only shows and holds the alert queue
             out.append(Problem("internet", None, t("internet", lang), "red", "solid", False))
 
         return sorted(out, key=lambda p: p.rank, reverse=True)

@@ -4,7 +4,7 @@
 | --- | --- |
 | [hardware.md](hardware.md) | Node hardware, storage layout, services and display wiring |
 | [setup.md](setup.md) | Installing Armbian on the eMMC and configuring the node: base system, SSH, firewall, SSD, Docker and remote access |
-| [alerts.md](alerts.md) | Alert layers, channels, problem table, panel LED patterns, UptimeFlare and the alerts Worker |
+| [alerts.md](alerts.md) | Alert layers, channels, problem table, panel LED patterns, the outside watch and the alerts Worker |
 | [status-api.md](status-api.md) | HTTP contracts: `/status`, `/health` and `POST /alerts` |
 | [status-display.md](status-display.md) | Round display, SPI setup and the `charmlab-status` service |
 | [maintenance.md](maintenance.md) | Monthly updates and daily backups to Cloudflare R2 |

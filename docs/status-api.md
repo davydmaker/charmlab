@@ -65,7 +65,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 { "level": "critical", "title": "SSD disconnected", "message": "rock-01, since 14:32\n\nCheck the cable of the SSD.", "source": "charmlab-status",
-  "fields": [ { "name": "Node", "value": "rock-01" }, { "name": "Since", "value": "14:32" } ] }
+  "id": "rock-01:ssd", "since": 1797427177, "fields": [ { "name": "Node", "value": "rock-01" } ] }
 ```
 
 | Field | Rules |
@@ -73,7 +73,9 @@ Content-Type: application/json
 | `level` | `critical`, `warning` or `resolved` |
 | `title` | 1 to 120 characters |
 | `message` | 1 to 2000 characters. The text after the first blank line is what to do; Telegram shows commands between backticks as code |
-| `fields` | Optional, up to 8 facts of one line: `name` up to 32 characters, `value` up to 120. Telegram shows them instead of the first part of `message` |
+| `fields` | Optional, up to 8 facts of one line: `name` up to 32 characters, `value` up to 120. Telegram shows the values under the title, instead of the first part of `message` |
+| `id` | Optional, 1 to 128 characters in one line. The same from the start of a problem to its `resolved`: Telegram keeps one numbered card for it. Without it, the alert is a message on its own |
+| `since` | Optional, start of the problem in unix seconds |
 | `source` | 1 to 64 characters: letters, digits, `.`, `_` and `-` |
 
 Answers:

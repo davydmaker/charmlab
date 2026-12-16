@@ -7,6 +7,10 @@ export interface Alert {
   message: string;
   source: string;
   fields?: Field[];
+  /** The same from the start of a problem to its end, so the channels can tell which alert is solved. */
+  id?: string;
+  /** When the problem started, in unix seconds. */
+  since?: number;
 }
 
 /** A short fact about the alert, such as the node or the temperature. */
@@ -24,6 +28,7 @@ export const LIMITS = {
 const MAX_FIELDS = 8;
 const FIELD_LIMITS = { name: 32, value: 120 } as const;
 
+const MAX_ID = 128;
 const SOURCE_PATTERN = /^[A-Za-z0-9._-]+$/;
 
 export type ParseResult =
@@ -74,7 +79,7 @@ export function parseAlert(body: unknown): ParseResult {
     return { ok: false, details: ["body must be a JSON object"] };
   }
 
-  const { level, title, message, source, fields: rawFields } = body as Record<string, unknown>;
+  const { level, title, message, source, fields: rawFields, id, since } = body as Record<string, unknown>;
   const details: string[] = [];
 
   if (!isLevel(level)) {
@@ -88,6 +93,14 @@ export function parseAlert(body: unknown): ParseResult {
   }
 
   const fields = parseFields(details, rawFields);
+  const idOk = typeof id === "string" && /^[^\n]+$/.test(id) && id.length <= MAX_ID;
+  if (id !== undefined && !idOk) {
+    details.push(`id must have 1 to ${MAX_ID} characters in one line`);
+  }
+  const sinceOk = typeof since === "number" && Number.isInteger(since) && since >= 0 && since <= 1e11;
+  if (since !== undefined && !sinceOk) {
+    details.push("since must be a time in unix seconds");
+  }
 
   if (details.length > 0 || !isLevel(level) || !titleOk || !messageOk || !sourceOk) {
     return { ok: false, details };
@@ -100,6 +113,8 @@ export function parseAlert(body: unknown): ParseResult {
       message: message.trim(),
       source,
       ...(fields.length > 0 ? { fields } : {}),
+      ...(idOk ? { id } : {}),
+      ...(sinceOk ? { since } : {}),
     },
   };
 }
@@ -107,24 +122,4 @@ export function parseAlert(body: unknown): ParseResult {
 /** Plain-text rendering shared by every channel. */
 export function formatAlert(alert: Alert): string {
   return `[${alert.level}] ${alert.title}\n${alert.message}\n(${alert.source})`;
-}
-
-const CIRCLES: Record<Level, string> = { critical: "🔴", warning: "🟡", resolved: "🟢" };
-
-function escapeHtml(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
-/**
- * HTML for Telegram, as a small status card: the title, the facts in a quote and, after the first blank line of the
- * message, what to do. Commands between backticks become code, which is copied with a tap.
- */
-export function formatTelegram(alert: Alert): string {
-  const [when = "", ...rest] = alert.message.split(/\n\s*\n/);
-  const facts = alert.fields?.length
-    ? alert.fields.map((f) => `<b>${escapeHtml(f.name)}:</b> ${escapeHtml(f.value)}`).join("\n")
-    : escapeHtml(when);
-  const advice = escapeHtml(rest.join("\n\n")).replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  const card = `${CIRCLES[alert.level]} <b>${escapeHtml(alert.title)}</b>\n\n<blockquote>${facts}</blockquote>`;
-  return advice ? `${card}\n\n${advice}` : card;
 }

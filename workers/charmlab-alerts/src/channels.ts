@@ -1,4 +1,4 @@
-import { type Alert, type Level, formatAlert, formatTelegram } from "./alert";
+import { type Alert, type Level, formatAlert } from "./alert";
 
 export type ChannelName = "telegram" | "email" | "whatsapp";
 
@@ -19,6 +19,11 @@ export interface Env {
   EMAIL_TO?: string;
   EMAIL?: SendEmail;
   RATE_LIMITER?: RateLimit;
+  /** What to watch from outside, in the format of monitors.example.json. */
+  MONITORS?: string;
+  /** HEALTH_TOKEN of the node, sent only to the monitor marked as the node. */
+  HEALTH_TOKEN?: string;
+  WATCHER?: DurableObjectNamespace;
 }
 
 export type Fetch = (input: string | URL, init?: RequestInit) => Promise<Response>;
@@ -37,25 +42,6 @@ async function expectOk(response: Response, channel: ChannelName): Promise<void>
     const detail = (await response.text()).slice(0, 200);
     throw new Error(`${channel} answered ${response.status}: ${detail}`);
   }
-}
-
-async function sendTelegram(env: Env, alert: Alert, fetch: Fetch): Promise<void> {
-  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) {
-    throw new ChannelNotConfigured("telegram");
-  }
-  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      chat_id: env.TELEGRAM_CHAT_ID,
-      text: formatTelegram(alert),
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-      disable_notification: alert.level === "resolved",
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  await expectOk(response, "telegram");
 }
 
 async function sendWhatsApp(env: Env, alert: Alert, fetch: Fetch): Promise<void> {
@@ -82,15 +68,22 @@ async function sendEmail(env: Env, alert: Alert): Promise<void> {
   });
 }
 
-export function send(
+/** How an alert gets to Telegram: straight from here, or through the Durable Object that remembers the incidents. */
+export type TelegramSender = (alert: Alert) => Promise<void>;
+
+export async function send(
   channel: ChannelName,
   env: Env,
   alert: Alert,
   fetch: Fetch,
+  telegram: TelegramSender,
 ): Promise<void> {
   switch (channel) {
     case "telegram":
-      return sendTelegram(env, alert, fetch);
+      if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) {
+        throw new ChannelNotConfigured("telegram");
+      }
+      return telegram(alert);
     case "whatsapp":
       return sendWhatsApp(env, alert, fetch);
     case "email":

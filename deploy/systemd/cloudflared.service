@@ -1,0 +1,32 @@
+[Unit]
+Description=Cloudflare Tunnel
+Documentation=https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/
+After=network-online.target
+Wants=network-online.target
+# keeps trying for as long as the node has no internet
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+DynamicUser=yes
+# only root reads the file; the service gets its own copy
+LoadCredential=token:/etc/cloudflared/token
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file %d/token
+TimeoutStartSec=60
+Restart=always
+RestartSec=5
+
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

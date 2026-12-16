@@ -1,7 +1,7 @@
 # Copy to /etc/charmlab/services.toml. One block per service.
 #   type = "http": healthy when the target answers with a status below 500
 #   type = "tcp":  healthy when the port accepts a connection
-#   exposed = true: shown on the panel; alerts come from UptimeFlare
+#   exposed = true: shown on the panel; alerts come from the outside watch
 
 [[service]]
 name = "web-app"

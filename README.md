@@ -38,8 +38,7 @@ The printed rack parts are in [hardware/rack-5in/](hardware/rack-5in/).
 | [node/charmlab-status/](node/charmlab-status/) | Python service on the node: round display, local checks, alerts, `/status` and `/health` | Written, tested off the node |
 | [firmware/status-panel/](firmware/status-panel/) | ESP32-C3 firmware for the status panel | Written, logic tested on a computer, not compiled yet |
 | [firmware/rescue-bridge/](firmware/rescue-bridge/) | ESP32 USB dongle that gives a serial console over its own Wi-Fi network | Written |
-| [workers/charmlab-alerts/](workers/charmlab-alerts/) | Cloudflare Worker that delivers alerts to Telegram, email and WhatsApp | Written |
-| [monitoring/uptimeflare/](monitoring/uptimeflare/) | External uptime checks on Cloudflare Workers | Documented |
+| [workers/charmlab-alerts/](workers/charmlab-alerts/) | Cloudflare Worker that delivers alerts to Telegram, email and WhatsApp and checks the node from outside | In use |
 | [hardware/rack-5in/](hardware/rack-5in/) | 3D-printed 5" rack: structure, modules and accessories (STL) | Designed, not printed yet |
 | [site/](site/) | Docs site on GitHub Pages: guides, printed parts, shopping list and a 3D viewer of the rack | Written |
 
@@ -48,8 +47,10 @@ The printed rack parts are in [hardware/rack-5in/](hardware/rack-5in/).
 ```mermaid
 flowchart TB
   subgraph cloudflare["Cloudflare"]
-    uptime["UptimeFlare"]
-    worker["charmlab-alerts Worker"]
+    subgraph worker["charmlab-alerts Worker"]
+      watch["Outside watch"]
+      delivery["Delivery"]
+    end
   end
   channels["Telegram, email, WhatsApp"]
   subgraph rock01["rock-01"]
@@ -60,11 +61,11 @@ flowchart TB
   end
   panel["ESP32-C3 status panel<br/>LED, problem texts, button"]
 
-  uptime -- webhook --> worker
-  worker --> channels
-  uptime -- "HTTPS through the tunnel" --> access
+  watch --> delivery
+  delivery --> channels
+  watch -- "HTTPS through the tunnel" --> access
   access -- "127.0.0.1" --> docker
-  status -- "POST /alerts" --> worker
+  status -- "POST /alerts" --> delivery
   status -- SPI --> display
   status -. checks .-> docker
   panel -- "GET /status every 10 s (LAN)" --> status

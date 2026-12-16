@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { formatAlert, formatTelegram, parseAlert } from "../src/alert";
+import { formatAlert, parseAlert } from "../src/alert";
 import { isAuthorized, secretsEqual } from "../src/auth";
 import type { Env, Fetch } from "../src/channels";
 import { handleRequest } from "../src/index";
@@ -36,7 +36,7 @@ function makeEnv(overrides: Partial<Env> = {}): Env & { sent: unknown[] } {
 }
 
 function okFetch(): Fetch & ReturnType<typeof vi.fn> {
-  return vi.fn(async () => new Response("ok", { status: 200 })) as never;
+  return vi.fn(async () => Response.json({ ok: true, result: { message_id: 1 } })) as never;
 }
 
 function post(body: unknown, token: string | null = TOKEN, path = "/alerts"): Request {
@@ -78,42 +78,22 @@ describe("parseAlert", () => {
   });
 });
 
-describe("formatTelegram", () => {
-  const alert = {
-    level: "critical",
-    title: "Docker stopped",
-    message: "rock-01, since 14:32\n\nTry: `sudo systemctl restart docker`",
-    source: "x",
-    fields: [{ name: "Node", value: "rock-01" }, { name: "Since", value: "14:32" }],
-  } as const;
-  const format = (extra: object) => formatTelegram({ ...alert, ...extra } as never);
-
-  it("shows the facts in a quote and the command as code", () => {
-    expect(format({})).toBe(
-      "🔴 <b>Docker stopped</b>\n\n<blockquote><b>Node:</b> rock-01\n<b>Since:</b> 14:32</blockquote>\n\nTry: <code>sudo systemctl restart docker</code>",
-    );
-  });
-
-  it("works without facts and without advice", () => {
-    expect(format({ level: "resolved", title: "Resolved: a", message: "rock-01, after 4 min", fields: undefined })).toBe(
-      "🟢 <b>Resolved: a</b>\n\n<blockquote>rock-01, after 4 min</blockquote>",
-    );
-  });
-
-  it("escapes text that would break or forge the message", () => {
-    const text = format({ title: "<b>&", message: "x\n\n</code>`<a>`", fields: [{ name: "<i>", value: "</blockquote>" }] });
-    expect(text).toBe(
-      "🔴 <b>&lt;b&gt;&amp;</b>\n\n<blockquote><b>&lt;i&gt;:</b> &lt;/blockquote&gt;</blockquote>\n\n&lt;/code&gt;<code>&lt;a&gt;</code>",
-    );
-  });
-});
-
 describe("fields", () => {
   it("are optional and checked", () => {
     const ok = parseAlert({ ...validAlert, fields: [{ name: " Node ", value: "rock-01" }] });
     expect(ok.ok && ok.alert.fields).toEqual([{ name: "Node", value: "rock-01" }]);
     for (const fields of ["x", [null], [{ name: "a" }], [{ name: "a", value: "b\nc" }], [{ name: "", value: "b" }], Array(9).fill({ name: "a", value: "b" })]) {
       expect(parseAlert({ ...validAlert, fields }).ok).toBe(false);
+    }
+  });
+});
+
+describe("id and since", () => {
+  it("are optional and checked", () => {
+    const ok = parseAlert({ ...validAlert, id: "rock-01:ssd", since: 1797427177 });
+    expect(ok.ok && [ok.alert.id, ok.alert.since]).toEqual(["rock-01:ssd", 1797427177]);
+    for (const extra of [{ id: "" }, { id: 1 }, { id: "a\nb" }, { id: "a".repeat(129) }, { since: "now" }, { since: -1 }, { since: 1.5 }, { since: 1e12 }]) {
+      expect(parseAlert({ ...validAlert, ...extra }).ok, JSON.stringify(extra)).toBe(false);
     }
   });
 });
@@ -215,10 +195,9 @@ describe("handleRequest", () => {
     });
 
     const urls = fetch.mock.calls.map(([url]) => String(url));
-    expect(urls[0]).toBe("https://api.telegram.org/botbot-token/sendMessage");
+    expect(urls[0]).toBe("https://api.telegram.org/botbot-token/sendRichMessage");
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
-      text: formatTelegram(validAlert as never),
-      parse_mode: "HTML",
+      rich_message: { html: "<h3>🔴 SSD disconnected</h3><p>rock-01: /srv missing since 14:32</p>" },
     });
     const whatsapp = new URL(urls[1] ?? "");
     expect(whatsapp.hostname).toBe("api.callmebot.com");
