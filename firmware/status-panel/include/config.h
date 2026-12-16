@@ -7,7 +7,7 @@
 #include "../src/panel_logic.h"
 
 // Language of the texts the panel writes itself; the problem texts come translated from the node.
-constexpr panel::Lang kLang = panel::Lang::PtBr;
+constexpr panel::Lang kLang = panel::Lang::En;  // or PtBr
 
 // ESP32-C3 SuperMini. GPIO 8 and 9 (onboard LED and BOOT button) stay free.
 constexpr int8_t kPinTftSck = 4;

@@ -4,11 +4,13 @@ Wiring in [hardware.md](hardware.md#round-display-wiring-gc9a01-spi2).
 
 ## SPI
 
-1. Find the spidev overlay: `ls /boot/dtb/rockchip/overlay/ | grep -i spi` (also listed in `armbian-config`, under device tree overlays). The exact name depends on the Armbian release.
+[node/charmlab-status/install.sh](../node/charmlab-status/install.sh) does this step and the next one.
+
+1. The overlay is `spi-spidev` on Armbian 26.11. On another release, look it up with `ls /boot/dtb/rockchip/overlay/ | grep rk3399-.*spidev`.
 2. In `/boot/armbianEnv.txt`, with the overlay name without prefix and without `.dtbo`:
 
 ```
-overlays=<spidev-overlay>
+overlays=spi-spidev
 param_spidev_spi_bus=2
 ```
 
@@ -47,7 +49,7 @@ Checks:
 
 | Every | What |
 | --- | --- |
-| 5 s | SSD (`/srv` mounted and the disk present by UUID), temperature, CPU, RAM, disk usage, uptime, Ethernet IP |
+| 5 s | SSD (`/srv` mounted and the disk present by UUID), temperature, CPU, RAM, disk usage, uptime, IP |
 | 30 s | `docker` and `cloudflared` active, ping to 1.1.1.1 and 8.8.8.8, Tailscale status |
 | 60 s | Each service in `services.toml`, age of `/var/lib/charmlab/last-backup` |
 | 5 min | New line in `/var/lib/charmlab/temperature.csv` |

@@ -109,7 +109,8 @@ class Service:
             self.display.update(build_screen(r, problems, self.config, self.starting, self.host))
 
     def run(self) -> None:
-        last = {group: 0.0 for group, _ in SCHEDULE}
+        # the monotonic clock starts at boot: from 0, the slower checks would wait for the first minute of uptime
+        last = {group: float("-inf") for group, _ in SCHEDULE}
         last_log = 0.0
         self.config.state_dir.mkdir(parents=True, exist_ok=True)
         if self.display:

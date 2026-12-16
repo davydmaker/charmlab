@@ -14,7 +14,7 @@ def test_examples_load(tmp_path):
     shutil.copy(HERE / "services.example.toml", tmp_path / "services.toml")
     (tmp_path / "secrets.env").write_text("# comment\nALERTS_TOKEN=abc\nHEALTH_TOKEN='xyz'\n")
     c = load(tmp_path)
-    assert c.language == "pt-BR"
+    assert c.language == "en"
     assert c.port == 8080
     assert c.thresholds.temperature_critical_c == 80
     assert c.display.backlight_off == time(23, 0)

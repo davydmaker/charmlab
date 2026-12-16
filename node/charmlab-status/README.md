@@ -9,32 +9,18 @@ Python service on `rock-01`: draws the round display, runs the local checks, rai
 On the node, from a copy of this repository:
 
 ```bash
-sudo apt install python3-venv python3-pil python3-numpy python3-spidev python3-libgpiod fonts-dejavu-core
-sudo python3 -m venv --system-site-packages /opt/charmlab-status/venv
-sudo /opt/charmlab-status/venv/bin/pip install ./node/charmlab-status
-sudo install -m 0640 -o root -g charmlab node/charmlab-status/charmlab-status.example.toml /etc/charmlab/charmlab-status.toml
-sudo install -m 0640 -o root -g charmlab node/charmlab-status/services.example.toml /etc/charmlab/services.toml
-sudo install -m 0640 -o root -g charmlab node/charmlab-status/secrets.env.example /etc/charmlab/secrets.env
+sudo node/charmlab-status/install.sh
 ```
 
-Edit the three files in `/etc/charmlab/`: the alerts endpoint, the SSD filesystem UUID (`lsblk -f`), the services and the two tokens. The user, the state directory and the udev rule come from [docs/status-display.md](../../docs/status-display.md#user-and-permissions).
+[install.sh](install.sh) installs the Debian packages, creates the `charmlab` user and its directories, installs the code in `/opt/charmlab-status`, the udev rule and the systemd unit, and turns on the display bus (reboot when it asks). It writes the files in `/etc/charmlab/` only when they do not exist: the SSD UUID comes from the disk mounted on `/srv`, `HEALTH_TOKEN` is generated, and alerts stay off until the endpoint and `ALERTS_TOKEN` are set. Run it again to update the code.
 
-Check once, without the display and without sending alerts:
+Edit the configuration with `sudo nano /etc/charmlab/<file>`, then `sudo systemctl restart charmlab-status`. Check once, without the display and without sending alerts:
 
 ```bash
 sudo -u charmlab /opt/charmlab-status/venv/bin/charmlab-status status
 ```
 
-Start the service:
-
-```bash
-sudo install -m 0644 deploy/systemd/charmlab-status.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now charmlab-status
-journalctl -u charmlab-status -f
-```
-
-Update: `sudo /opt/charmlab-status/venv/bin/pip install --upgrade ./node/charmlab-status && sudo systemctl restart charmlab-status`.
+Log: `journalctl -u charmlab-status -f`.
 
 ## Commands
 

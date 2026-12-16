@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from charmlab_status import readings
 from charmlab_status.readings import CpuMeter, backup_age_hours, is_mounted, memory, ssd_present, temperature, uptime
 
 
@@ -40,3 +41,35 @@ def test_backup_age(tmp_path):
     assert backup_age_hours(tmp_path) is None
     (tmp_path / "last-backup").write_text("1000\n")
     assert backup_age_hours(tmp_path, now=1000 + 7200) == 2.0
+
+
+def interface(root: Path, name: str, state: str = "up", speed: str | None = None, wifi: bool = False) -> None:
+    dev = root / "sys/class/net" / name
+    (dev / "device").mkdir(parents=True)
+    (dev / "operstate").write_text(state + "\n")
+    if speed:
+        (dev / "speed").write_text(speed + "\n")
+    if wifi:
+        (dev / "phy80211").mkdir()
+
+
+def test_network_prefers_the_wired_address(tmp_path, monkeypatch):
+    monkeypatch.setattr(readings, "ipv4", {"end0": "192.0.2.10", "wlan0": "192.0.2.20"}.get)
+    interface(tmp_path, "end0", speed="1000")
+    interface(tmp_path, "wlan0", wifi=True)
+    assert readings.network(tmp_path) == ("192.0.2.10", 1000)
+
+
+def test_network_falls_back_to_the_wifi_address(tmp_path, monkeypatch):
+    monkeypatch.setattr(readings, "ipv4", {"wlan0": "192.0.2.20"}.get)
+    interface(tmp_path, "end0", state="down", speed="-1")
+    interface(tmp_path, "wlan0", wifi=True)
+    assert readings.network(tmp_path) == ("192.0.2.20", None)
+    (tmp_path / "sys/class/net/end0/operstate").write_text("up\n")
+    assert readings.network(tmp_path) == ("192.0.2.20", None)
+
+
+def test_network_without_any_link(tmp_path):
+    (tmp_path / "sys/class/net/docker0").mkdir(parents=True)
+    interface(tmp_path, "end0", state="down")
+    assert readings.network(tmp_path) == (None, None)

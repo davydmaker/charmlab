@@ -25,10 +25,10 @@ static Status parse(const char* json) {
 
 static const char* kProblems = R"({
   "led": { "color": "red", "mode": "fast" },
-  "summary": "SSD desconectado",
+  "summary": "SSD disconnected",
   "alerts": [
-    { "id": "ssd", "level": "critical", "text": "SSD desconectado", "since": 1764420000 },
-    { "id": "backup", "level": "warning", "text": "Backup atrasado", "since": 1764420000 }
+    { "id": "ssd", "level": "critical", "text": "SSD disconnected", "since": 1764420000 },
+    { "id": "backup", "level": "warning", "text": "Backup late", "since": 1764420000 }
   ],
   "node": { "temp_c": 48.5, "cpu": 7, "ram": 38.4, "emmc": 22, "ssd": null, "uptime_s": 86400 },
   "network": { "ip": "192.168.1.20", "eth_mbps": 1000 },
@@ -37,23 +37,23 @@ static const char* kProblems = R"({
   "services": [ { "name": "web-app", "ok": false } ]
 })";
 
-static const char* kGood = R"({"led":{"color":"green","mode":"solid"},"summary":"Tudo certo","alerts":[],
+static const char* kGood = R"({"led":{"color":"green","mode":"solid"},"summary":"All good","alerts":[],
   "node":{"temp_c":48.5,"cpu":7,"ram":38,"emmc":22,"ssd":10,"uptime_s":5},"network":{"ip":"192.168.1.20","eth_mbps":1000}})";
 
 static void testParse() {
   Status s = parse(kProblems);
   CHECK(s.color == Color::Red && s.mode == Mode::Fast);
-  CHECK(s.alerts.size() == 2 && s.alerts[1].id == "backup" && s.alerts[1].text == "Backup atrasado");
+  CHECK(s.alerts.size() == 2 && s.alerts[1].id == "backup" && s.alerts[1].text == "Backup late");
   CHECK(s.hasTemp && s.tempC > 48.4f && s.cpu == 7 && s.ram == 38 && s.ip == "192.168.1.20");
   Status bad;
   CHECK(!parseStatus("{\"led\":{\"color\":\"pink\",\"mode\":\"solid\"}}", 40, bad));
   CHECK(!parseStatus("not json", 8, bad));
-  Status t = parse(R"({"led":{"color":"blue","mode":"slow"},"summary":"Iniciando","node":{"temp_c":null}})");
+  Status t = parse(R"({"led":{"color":"blue","mode":"slow"},"summary":"Starting","node":{"temp_c":null}})");
   CHECK(!t.hasTemp && t.cpu == -1 && t.alerts.empty());
 }
 
 static void testLedBlink() {
-  Panel p(Lang::PtBr);
+  Panel p(Lang::En);
   p.onStatus(parse(kProblems), 1000);
   CHECK(p.led(1000) == rgb(Color::Red));
   CHECK(p.led(1125) == kBlack);  // fast: 4 Hz
@@ -63,19 +63,19 @@ static void testLedBlink() {
 }
 
 static void testPagesAndButton() {
-  Panel p(Lang::PtBr);
+  Panel p(Lang::En);
   p.onStatus(parse(kProblems), 0);
-  CHECK(p.screen(0).headline == "SSD desconectado" && p.screen(0).detail == "1/2");
-  CHECK(p.screen(3000).headline == "Backup atrasado");
-  CHECK(p.screen(6000).headline == "SSD desconectado");
+  CHECK(p.screen(0).headline == "SSD disconnected" && p.screen(0).detail == "1/2");
+  CHECK(p.screen(3000).headline == "Backup late");
+  CHECK(p.screen(6000).headline == "SSD disconnected");
   // short press: next page, and the 3 s count starts again
   p.onButton(true, 7000);
   p.onButton(true, 7040);
   p.onButton(false, 7200);
   p.onButton(false, 7240);
-  CHECK(p.screen(7300).headline == "Backup atrasado");
-  CHECK(p.screen(10200).headline == "Backup atrasado");
-  CHECK(p.screen(10300).headline == "SSD desconectado");
+  CHECK(p.screen(7300).headline == "Backup late");
+  CHECK(p.screen(10200).headline == "Backup late");
+  CHECK(p.screen(10300).headline == "SSD disconnected");
 }
 
 static void press(Panel& p, uint32_t at, uint32_t hold) {
@@ -112,23 +112,27 @@ static void testScreenToggle() {
 }
 
 static void testGoodScreen() {
-  Panel p(Lang::PtBr);
+  Panel p(Lang::En);
   p.onStatus(parse(kGood), 0);
   Screen s = p.screen(100);
-  CHECK(s.headline == "Tudo certo");
+  CHECK(s.headline == "All good");
   CHECK(s.detail == "49 °C  CPU 7%  RAM 38%  192.168.1.20");
   CHECK(s.color == Color::Green);
 }
 
 static void testOffline() {
-  Panel p(Lang::PtBr);
+  Panel p(Lang::En);
   CHECK(!p.offline(29000));
-  CHECK(p.offline(30000) && p.screen(30000).headline == "rock-01 não responde");
+  CHECK(p.offline(30000) && p.screen(30000).headline == "rock-01 not responding");
   p.onStatus(parse(kGood), 31000);
   CHECK(!p.offline(60000));
   CHECK(p.offline(61000));
   CHECK(p.color(61000) == Color::Red && p.mode(61000) == Mode::Slow);
-  CHECK(p.screen(76000).detail == "última resposta há 45 s");
+  CHECK(p.screen(76000).detail == "last answer 45 s ago");
+  // the other language comes from the same table
+  Panel pt(Lang::PtBr);
+  CHECK(pt.screen(30000).headline == text(Lang::PtBr, Text::NotResponding));
+  CHECK(pt.screen(30000).headline != text(Lang::En, Text::NotResponding));
   // millis() wraps after 49 days
   Panel q(Lang::En);
   q.onStatus(parse(kGood), 0xFFFFF000u);

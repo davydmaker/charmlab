@@ -51,7 +51,7 @@ A change is not done until the checks of the parts it touches pass: build for `s
 ## Conventions
 
 - Code, routes, file names, configuration keys, JSON fields and identifiers are in English.
-- Text shown to people (display, panel, alert messages) comes from a translation table; the default install uses Brazilian Portuguese.
+- Text shown to people (display, panel, alert messages) comes from a translation table, in English by default; Brazilian Portuguese is an option.
 - Values specific to one installation (LAN subnet, user name, domain, serial numbers) are placeholders in angle brackets, such as `<domain>`.
 - Edit the guides in `docs/` and the parts list in `hardware/`, never the copies under `site/src/content/docs/`.
 

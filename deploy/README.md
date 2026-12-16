@@ -4,6 +4,7 @@ Files installed on `rock-01`. The guides in [docs/](../docs/) say when to instal
 
 | Path | Installed as | Guide |
 | --- | --- | --- |
+| `image/prepare-image.py` | Not installed: run on your computer, on the image, before flashing | [setup.md](../docs/setup.md#1-flash-the-microsd) |
 | `journald/10-size.conf` | `/etc/systemd/journald.conf.d/10-size.conf` | [setup.md](../docs/setup.md#5-base-system) |
 | `ssh/10-hardening.conf` | `/etc/ssh/sshd_config.d/10-hardening.conf` | [setup.md](../docs/setup.md#6-ssh) |
 | `firewall/ufw.sh` | Run once: `sudo ./ufw.sh <lan-subnet>` | [setup.md](../docs/setup.md#7-firewall) |

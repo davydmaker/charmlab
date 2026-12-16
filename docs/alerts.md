@@ -50,7 +50,7 @@ Each problem has a single source, so it is reported once.
 - Each problem alerts once when it starts and once when it ends (`resolved`), with its duration. A problem that persists alerts again every 6 hours.
 - Without internet, `charmlab-status` queues the alerts and sends them as one summary when the connection is back.
 - Services marked `exposed = true` are shown on the panel but only UptimeFlare alerts for them.
-- Panel texts and alert messages come from a translation table. `language = "pt-BR"` in the `charmlab-status` configuration selects Brazilian Portuguese.
+- Panel texts and alert messages come from a translation table. English is the default; `language = "pt-BR"` in the `charmlab-status` configuration and `kLang` in the panel firmware select Brazilian Portuguese.
 
 ## Health address
 

@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `deploy/image/prepare-image.py`: writes a Wi-Fi network and an SSH key into the Armbian image, to set up the node without a cable, a monitor or a keyboard.
+- Setup guide: image signature check, guarded eMMC wipe and finding the node over IPv6.
+- Setup guide: USB setting for the ORICO SSD enclosure, partition alignment on enclosures with odd block sizes, and a reboot before Docker and the firewall.
+- Firewall: SSH also over IPv6 link-local addresses.
+- `node/charmlab-status/install.sh`: installs and updates the status service with one command.
+- `charmlab-status` shows the Wi-Fi address when the node has no wired one.
+- The display, the status panel and the alerts are in English by default; Brazilian Portuguese stays as an option.
+- `charmlab-status` runs every check right after it starts, not only after the first minute of uptime.
 - 3D-printed 5" rack: structure, modules and accessories, with an interactive 3D viewer on the docs site.
 - Docs site on GitHub Pages: setup, alerts, status API, display, maintenance and recovery guides.
 - Docs site: the project name in Press Start 2P, the font of the printed top, and a short note on the name on the home page.

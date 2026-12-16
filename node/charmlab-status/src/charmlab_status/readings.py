@@ -105,20 +105,28 @@ def ssd_present(uuid: str, root: Path = Path("/")) -> bool:
     return bool(uuid) and (root / "dev/disk/by-uuid" / uuid).exists()
 
 
-def ethernet(root: Path = Path("/")) -> tuple[str | None, int | None]:
-    """IPv4 address and link speed of the first wired interface that is up."""
+def network(root: Path = Path("/")) -> tuple[str | None, int | None]:
+    """IPv4 address of the node and speed of its wired link; the address of the Wi-Fi when the wired side has none."""
+    wired: list[tuple[str, int | None]] = []
+    wifi: list[str] = []
     for dev in sorted((root / "sys/class/net").glob("*")):
-        name = dev.name
-        if name == "lo" or not (dev / "device").exists() or (dev / "wireless").exists():
+        if dev.name == "lo" or not (dev / "device").exists():
             continue
         try:
             if (dev / "operstate").read_text().strip() != "up":
                 continue
+        except OSError:
+            continue
+        if (dev / "phy80211").exists() or (dev / "wireless").exists():
+            wifi.append(dev.name)
+            continue
+        try:
             speed = int((dev / "speed").read_text().strip())
         except (OSError, ValueError):
-            speed = None
-        return ipv4(name), speed if speed and speed > 0 else None
-    return None, None
+            speed = 0
+        wired.append((dev.name, speed if speed > 0 else None))
+    ip = next((a for a in map(ipv4, [*(name for name, _ in wired), *wifi]) if a), None)
+    return ip, wired[0][1] if wired else None
 
 
 def ipv4(interface: str) -> str | None:
@@ -212,7 +220,7 @@ class Reader:
         r.ssd_present = mounted and (ssd_present(c.ssd_uuid, self.root) if c.ssd_uuid else True)
         r.ssd = disk_usage(c.ssd_mount) if r.ssd_present else None
         r.uptime_s = uptime(self.root)
-        r.ip, r.eth_mbps = ethernet(self.root)
+        r.ip, r.eth_mbps = network(self.root)
 
     def every_30s(self) -> None:
         r = self.readings

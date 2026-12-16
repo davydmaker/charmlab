@@ -32,8 +32,8 @@ Served by `charmlab-status` on port 8080, LAN only (firewall). Read by the statu
 | `node.cpu`, `node.ram` | 0 to 100 | Usage in percent |
 | `node.emmc`, `node.ssd` | 0 to 100 or `null` | Disk usage in percent; `null` when not mounted |
 | `node.uptime_s` | integer | Seconds since boot |
-| `network.ip` | string | Ethernet IPv4 address |
-| `network.eth_mbps` | integer or `null` | Negotiated link speed |
+| `network.ip` | string | IPv4 address: Ethernet, or Wi-Fi when the cable has no address |
+| `network.eth_mbps` | integer or `null` | Negotiated Ethernet speed; `null` without a cable |
 | `internet.ok` | boolean | At least one of 1.1.1.1 and 8.8.8.8 answered |
 | `internet.latency_ms` | number or `null` | Best round trip of the last check |
 | `access.tailscale`, `access.tunnel` | boolean | Tailscale connected, `cloudflared` active |

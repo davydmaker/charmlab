@@ -75,7 +75,7 @@ The [docs site](https://davydmaker.github.io/charmlab/) has an interactive versi
 ## Conventions
 
 - Code, routes, file names, configuration keys, JSON fields and identifiers are in English.
-- Text shown to people (display, panel, alert messages) comes from a translation table; the default install uses Brazilian Portuguese.
+- Text shown to people (display, panel, alert messages) comes from a translation table, in English by default; Brazilian Portuguese is an option.
 - Values specific to one installation (LAN subnet, user name, domain, serial numbers) are placeholders in angle brackets, such as `<lan-subnet>` or `<domain>`.
 - Secrets never enter the repository. Every secret has an `*.example` file next to where it is used.
 

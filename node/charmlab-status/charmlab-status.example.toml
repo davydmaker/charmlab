@@ -1,7 +1,7 @@
 # Copy to /etc/charmlab/charmlab-status.toml.
 
 # Language of panel texts and alert messages: "en" or "pt-BR".
-language = "pt-BR"
+language = "en"
 
 [http]
 listen = "0.0.0.0"

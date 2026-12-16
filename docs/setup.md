@@ -29,26 +29,46 @@ cat /sys/block/mmcblk*/device/type
 ```
 
 2. Copy anything worth keeping (`/etc`, home directories, package list) to another computer.
-3. Flash the microSD (step 1).
-4. Wipe the start of the eMMC. This destroys the current system:
+3. Flash the microSD (step 1) and put it in the slot. The board still starts the old system.
+4. Wipe the start of the eMMC and restart from the microSD. This destroys the current system. The first check stops the command when `mmcblkX` is not an eMMC:
 
 ```bash
-sudo dd if=/dev/zero of=/dev/mmcblkX bs=1M count=32 conv=fsync
-sudo poweroff
+grep -qx MMC /sys/block/mmcblkX/device/type && sudo dd if=/dev/zero of=/dev/mmcblkX bs=1M count=32 conv=fsync && sudo reboot
 ```
 
 ## 1. Flash the microSD
 
-1. Download the Debian 13 Minimal image from the board page and check the SHA shown there.
-2. Write it to the microSD with Armbian Imager.
+1. Download the Debian 13 Minimal image from the board page, with its `.sha` and `.asc` files.
+2. Check the image. The signature must be good and come from the key `DF00FAF1C577104B50BF1D0093D6889F9F0E78D5`:
+
+```bash
+shasum -a 256 -c <image>.img.xz.sha
+gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys DF00FAF1C577104B50BF1D0093D6889F9F0E78D5
+gpg --verify <image>.img.xz.asc <image>.img.xz
+```
+
+3. Optional, to set up the node without a cable, a monitor or a keyboard: unpack the image and write your Wi-Fi network and SSH public key into it. The script asks for the network name and password and stores only the derived key:
+
+```bash
+xz -dk <image>.img.xz
+./deploy/image/prepare-image.py <image>.img
+```
+
+4. Write the image to the microSD with Armbian Imager, as a custom image. Delete the prepared image afterwards.
 
 ## 2. First boot from the microSD
 
-1. Board powered off: microSD in the slot, Ethernet to the switch or router, keyboard receiver on the upper USB 2.0 port. HDMI optional.
+1. Board powered off: microSD in the slot and Ethernet to the switch or router. With a prepared image, the cable is optional.
 2. Connect power.
 3. Find the board in the router's device list.
-4. `ssh root@<ip>`, password `1234`. Armbian asks for a new root password, the shell (bash), a user (`<user>`) and its password, the time zone and the locale.
-5. No IP in the router after 3 minutes: connect HDMI and a keyboard to see where it stopped.
+4. `ssh root@<ip>`, password `1234`, or no password with a prepared image. Armbian asks for a new root password, the shell (bash), a user (`<user>`) and its password and the locale. After three mistakes it closes the session: log in again and it starts over.
+5. The router shows the board but the IP does not answer: look for it over IPv6 and log in with `ssh root@<address>%<interface>`:
+
+```bash
+ping6 -c 3 -I <interface> ff02::1
+```
+
+6. No sign of the board after 3 minutes: connect HDMI and a keyboard to see where it stopped.
 
 ## 3. Install to the eMMC
 
@@ -81,15 +101,15 @@ swapon --show
 sudo hostnamectl set-hostname rock-01
 sudo timedatectl set-timezone America/Recife
 sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y ufw unattended-upgrades smartmontools restic gpiod curl git python3-venv
-sudo rfkill block wlan
-sudo rfkill block bluetooth
+sudo apt install -y ufw unattended-upgrades smartmontools restic gpiod curl git python3-venv parted rfkill
 ```
 
 1. Replace the old hostname with `rock-01` in `/etc/hosts`.
-2. Reserve `<rock-01-ip>` in the router for the Ethernet MAC address (`ip -br link`).
-3. Journal size limit: install [deploy/journald/10-size.conf](../deploy/journald/10-size.conf) in `/etc/systemd/journald.conf.d/` and run `sudo systemctl restart systemd-journald`.
-4. Automatic security updates:
+2. Reboot after the upgrade: a new kernel removes the modules of the running one, and the firewall and Docker need them.
+3. Reserve `<rock-01-ip>` in the router for the Ethernet MAC address (`ip -br link`).
+4. With the node on Ethernet, turn the radios off with `sudo rfkill block wlan bluetooth`. Over Wi-Fi, skip this step: it cuts your connection.
+5. Journal size limit: install [deploy/journald/10-size.conf](../deploy/journald/10-size.conf) in `/etc/systemd/journald.conf.d/` and run `sudo systemctl restart systemd-journald`.
+6. Automatic security updates:
 
 ```bash
 sudo dpkg-reconfigure -plow unattended-upgrades
@@ -99,7 +119,7 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 
 1. From your computer: `ssh-copy-id <user>@<rock-01-ip>`.
 2. Install [deploy/ssh/10-hardening.conf](../deploy/ssh/10-hardening.conf) in `/etc/ssh/sshd_config.d/`.
-3. `sudo systemctl restart ssh` and test a new login before closing the open session.
+3. `sudo systemctl restart ssh` and test a new login before closing the open session. From here on, root does not log in over SSH: use `<user>` and `sudo`.
 
 ## 7. Firewall
 
@@ -107,7 +127,7 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 sudo ./deploy/firewall/ufw.sh <lan-subnet>
 ```
 
-The script allows SSH (22) and `charmlab-status` (8080) from the LAN only and denies every other inbound connection. Do not open ports on the router.
+The script allows SSH (22) and `charmlab-status` (8080) from the LAN only, plus SSH over IPv6 link-local addresses, which never leave the LAN, and denies every other inbound connection. Do not open ports on the router.
 
 ## 8. SSD on /srv
 
@@ -122,10 +142,12 @@ lsblk -o NAME,SIZE,MODEL,TRAN
 
 ```bash
 sudo wipefs -a /dev/sda
-sudo parted -s /dev/sda mklabel gpt mkpart data ext4 0% 100%
-sudo mkfs.ext4 -L data /dev/sda1
+sudo parted -s /dev/sda mklabel gpt mkpart data ext4 1MiB 100%
+sudo mkfs.ext4 -L data -E stride=0,stripe_width=0 /dev/sda1
 sudo blkid /dev/sda1
 ```
+
+   Some USB enclosures report an odd block size (33553920 bytes on the ORICO TCM2F-C3). The `1MiB` start and the zeroed stripe keep the partition aligned on them.
 
 4. Line in `/etc/fstab`, with the UUID from `blkid`:
 
@@ -143,7 +165,7 @@ sudo mkdir -p /srv/docker /srv/stacks
 
 6. TRIM: `lsblk --discard /dev/sda`. If `DISC-MAX` is not 0: `sudo systemctl enable --now fstrim.timer`.
 7. SMART: `sudo smartctl -d sat -a /dev/sda` and `sudo systemctl enable --now smartmontools`.
-8. USB errors: `sudo dmesg | grep -i -E "uas|reset"`. With repeated resets, take the enclosure `ID` from `lsusb`, add `usbstoragequirks=<vid>:<pid>:u` to `/boot/armbianEnv.txt` and reboot.
+8. USB errors: `sudo dmesg | grep -i -E "uas|reset"`. With `uas_eh_abort_handler` or repeated resets, take the enclosure `ID` from `lsusb`, append `,0x<vid>:0x<pid>:u` to the `usbstoragequirks` line of `/boot/armbianEnv.txt` and reboot. It turns UAS off for that enclosure. The ORICO TCM2F-C3 (`0x174c:0x55aa`) needs it on kernel 6.18: with UAS, the first commands stall for 30 seconds and the boot takes 42 seconds instead of 10. Without it, the SSD writes at about 250 MB/s and reads at about 190 MB/s.
 
 ### If the SSD disconnects
 
