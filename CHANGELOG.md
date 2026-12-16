@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
+### Changed
+
+- Charger holder: two openings with chamfered edges replace the comb, which did not leave room for straight plugs to bend. The power cables make a wide loop outside, and a strap holds them on the bar between the openings.
+- Charger holder sized for the measured UGREEN X765 (88.2 x 81 x 33.5 mm), which now stands with the USB-C ports at the bottom and the feet toward the rack.
+- Rack pictures and animation on the README and the docs site: the current node front and charger holder.
+
 ## [0.10.2] - 2026-12-16
 
 ### Fixed
@@ -183,7 +191,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/davydmaker/charmlab/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/davydmaker/charmlab/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/davydmaker/charmlab/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/davydmaker/charmlab/compare/v0.9.0...v0.10.0

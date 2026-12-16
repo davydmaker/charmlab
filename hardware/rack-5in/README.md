@@ -74,7 +74,7 @@ Options:
 
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
-| Charger holder, at the back, with a comb for the power cables | [charger-holder.stl](stl/accessories/charger-holder.stl) | 1 | Measure first: charger 80.8 x 88 x 34.8 mm and the flat USB-C cable (8 x 1.2 mm) |
+| Charger holder, at the back, with a window for the power cables | [charger-holder.stl](stl/accessories/charger-holder.stl) | 1 | Checked with a UGREEN X765 (100 W): 88.2 x 81 x 33.5 mm with its feet. The charger stands with the feet toward the rack, the USB-C ports at the bottom and the ports facing the window side. Straight plugs need 37 to 55 mm before the cable bends, so each cable makes a wide loop outside, up to the keyboard holder, and goes in through the window. The bar between the two openings takes a hook-and-loop strap |
 | Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
 | Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
 | Cable clips, 5 mm, upright | [cable-clip-5.stl](stl/accessories/cable-clip-5.stl) | 1 | Measure first: cable thickness |
