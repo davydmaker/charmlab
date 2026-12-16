@@ -12,6 +12,7 @@ Files installed on `rock-01`. The guides in [docs/](../docs/) say when to instal
 | `docker/docker.service.d/10-srv.conf` | `/etc/systemd/system/docker.service.d/10-srv.conf` | [setup.md](../docs/setup.md#9-docker) |
 | `stacks/` | Conventions for `/srv/stacks/<service>` | [stacks/README.md](stacks/README.md) |
 | `udev/90-charmlab.rules` | `/etc/udev/rules.d/90-charmlab.rules` | [status-display.md](../docs/status-display.md#user-and-permissions) |
+| `install-tailscale.sh` | Run once: `sudo ./install-tailscale.sh` | [setup.md](../docs/setup.md#10-remote-access) |
 | `install-rescue-dongle.sh` | Run once: `sudo ./install-rescue-dongle.sh <dongle-serial>`; installs the rescue files below | [recovery.md](../docs/recovery.md#rescue-dongle) |
 | `udev/99-rescue-serial.rules.example` | `/etc/udev/rules.d/99-rescue-serial.rules`, with the dongle serial | [recovery.md](../docs/recovery.md#rescue-dongle) |
 | `systemd/serial-getty@ttyrescue.service.d/10-baud.conf` | `/etc/systemd/system/serial-getty@ttyrescue.service.d/10-baud.conf` | [recovery.md](../docs/recovery.md#rescue-dongle) |

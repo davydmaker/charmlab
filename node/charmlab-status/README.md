@@ -34,6 +34,30 @@ Log: `journalctl -u charmlab-status -f`.
 
 Options before the command: `--config <dir>` (default `/etc/charmlab`) and `--state <dir>` (default `/var/lib/charmlab`).
 
+## Rescue actions
+
+`charmlab-rescue`, installed with the service, is a fixed list of repairs for a node that lost its network. It does not need the SSD, Docker or the network, so it works from a monitor and keyboard or through the [rescue dongle](../../docs/recovery.md#rescue-dongle).
+
+```bash
+charmlab-rescue list
+charmlab-rescue run status
+sudo charmlab-rescue run network-restart
+```
+
+| Action | What it does |
+| --- | --- |
+| `status` | Address, Wi-Fi, router, internet, DNS, services, SSD and temperature |
+| `network-restart` | Applies the network configuration again and waits for an address |
+| `wifi-scan` | Networks nearby, strongest first |
+| `wifi-join` | Asks for a network and its password; goes back to the previous network if it does not connect |
+| `ssh-restart` | Restarts SSH, only when its configuration is valid |
+| `firewall-open`, `firewall-close` | Accepts every connection for 10 minutes; a timer or a reboot closes it |
+| `docker-restart` | Restarts Docker; not available while the SSD is off |
+| `logs` | Last 30 errors since the boot |
+| `reboot`, `poweroff` | After 3 seconds, so the answer still arrives |
+
+`--json` before the command prints one JSON line. All actions but `status` need root.
+
 ## Files on the node
 
 | Path | Content |

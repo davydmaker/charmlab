@@ -29,14 +29,14 @@ How it works:
 <!-- site-diagram: rescue-dongle -->
 ```mermaid
 flowchart LR
-  computer["Your computer<br/>nc 192.168.4.1 23"]
-  dongle["ESP32 dongle<br/>Wi-Fi access point, TCP port 23"]
+  computer["Phone or computer<br/>page, or nc 192.168.4.1 23"]
+  dongle["ESP32 dongle<br/>Wi-Fi access point, page, TCP port 23"]
   node["rock-01<br/>agetty, login, shell"]
   computer <-- "Wi-Fi rock-rescue" --> dongle
   dongle <-- "USB serial, 115200 baud" --> node
 ```
 
-- The dongle creates its own Wi-Fi network and a TCP server on port 23. Bytes from TCP go to the USB serial port and back, at 115200 baud.
+- The dongle creates its own Wi-Fi network, a page with ready-made repairs and a TCP server on port 23. Bytes from TCP go to the USB serial port and back, at 115200 baud.
 - On the node it shows up as a USB serial port. A udev rule names it `/dev/ttyrescue` and starts `agetty` on it, the same login program used on a local console.
 - The node side uses no network at all, so it works when Ethernet, the firewall, `sshd` or Tailscale are broken.
 - One device on the Wi-Fi network and one TCP connection at a time; a new connection replaces the previous one.
@@ -50,9 +50,10 @@ flowchart LR
 Use:
 
 1. Plug the dongle into a USB 2.0 port and wait about 20 seconds: the node stops Docker, unmounts the SSD and turns its USB port off.
-2. Join the `rock-rescue` Wi-Fi network from your computer. It has no internet while connected.
-3. `nc -v 192.168.4.1 23`, press Enter, log in with `<user>` and its password.
-4. When done: `exit`, Ctrl+C in `nc`, rejoin the home network and unplug the dongle. The SSD and Docker come back by themselves, without a reboot.
+2. Join the `rock-rescue` Wi-Fi network from a phone or a computer. It has no internet while connected.
+3. The page opens by itself; if not, go to `http://192.168.4.1`. Log in with `<user>` and its password, and use the buttons: network status, restart network, join another Wi-Fi network, restart SSH, open the firewall for 10 minutes, latest errors, reboot and power off.
+   For the full console, from a computer: `nc -v 192.168.4.1 23`, press Enter and log in.
+4. When done: Log out on the page, or `exit` and Ctrl+C in `nc`. Rejoin the home network and unplug the dongle. The SSD and Docker come back by themselves, without a reboot.
 
 - On macOS, the terminal app needs the Local Network permission (System Settings, Privacy & Security, Local Network).
 - Use `nc`, not `telnet`: `telnet` sends negotiation bytes that end up in the login prompt.

@@ -98,8 +98,7 @@ jobs:
       - name: Install PlatformIO
         run: python -m pip install --require-hashes -r firmware/requirements-ci.txt
       - name: Host tests
-        if: matrix.project == 'status-panel'
-        run: sh firmware/status-panel/test/host/run.sh
+        run: sh firmware/${{ matrix.project }}/test/host/run.sh
       - name: Build every environment except custom_ci_skip
         working-directory: firmware/${{ matrix.project }}
         run: |

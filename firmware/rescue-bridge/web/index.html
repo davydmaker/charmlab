@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>rock-01 rescue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#141416);--panel:light-dark(#fff,#1f1f23);--ink:light-dark(#17171a,#f2f1ee);--soft:light-dark(#5d5c63,#a9a7b0);--line:light-dark(#d5d3cd,#38373d);--red:light-dark(#c62828,#ef5350);--on:light-dark(#fff,#1a0d0d);--ok:light-dark(#1b7a3d,#5fd08a);--term:#0c0c0e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700;flex:1}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:26px 0 8px}
+p{margin:0 0 14px}p.good{color:var(--ok);font-weight:600}p.bad{color:var(--red);font-weight:600}small{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 16px;text-align:left;width:100%;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--red);border-color:var(--red);color:var(--on);font-weight:600;text-align:center}
+button.link{border:0;background:none;color:var(--red);width:auto;min-height:44px;padding:0 4px}
+:is(button,input):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 14px}
+input:not([type=checkbox]){display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:400}
+label.check{display:flex;gap:12px;align-items:flex-start;font-weight:400}
+input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
+.list{display:grid;gap:8px}
+button b{display:block;font-weight:600}button small{display:block}
+dl{display:grid;grid-template-columns:auto 1fr;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 16px}
+dt,dd{margin:0;padding:7px 0}dt{color:var(--soft);padding-right:16px}dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+dd.ok{color:var(--ok)}dd.bad{color:var(--red)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 10px;font-size:20px;line-height:1.2}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.row button{text-align:center}
+pre{background:var(--term);color:#dfe3e8;border-radius:10px;margin:0;padding:14px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto}
+section>pre{margin-bottom:14px}#screen{height:52vh;margin:0}#answer{max-height:46vh}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.keys button{text-align:center;padding:0;min-height:44px;font-size:15px}
+.send{display:grid;grid-template-columns:1fr auto;gap:8px}.send input{margin:0!important;font-family:ui-monospace,Menlo,monospace}.send button{width:auto}
+.note{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px}
+#error{color:var(--red);font-weight:600}
+.wait::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:.5em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:t .8s linear infinite;vertical-align:-.1em}
+@keyframes t{to{rotate:1turn}}
+@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
+</style></head><body><main>
+<header><h1 id="title">rock-01 rescue</h1><button class="link" id="back" hidden>Back</button><button class="link" id="out" hidden>Log out</button></header>
+
+<section id="login">
+<p>This page talks to rock-01 through the USB port. It works without the home network.</p>
+<form id="form">
+<label>User<input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+<label class="check"><input type="checkbox" id="remember"><span>Skip the password next time on this browser<br><small>The dongle keeps the password encrypted and this browser keeps the key. Log out erases both.</small></span></label>
+<p id="error" role="alert" hidden></p>
+<button class="main" id="enter">Log in</button>
+</form>
+<p class="note" id="browser">For that to last, open <b>http://192.168.4.1</b> in your normal browser. The window that opens by itself forgets everything when it closes.</p>
+</section>
+
+<section id="home" hidden>
+<dl id="status"></dl>
+<button class="link" id="refresh">Check again</button>
+<h2>Fix the connection</h2><div class="list" id="fix"></div>
+<h2>Look closer</h2><div class="list" id="look"></div>
+<h2>Power</h2><div class="list" id="power"></div>
+</section>
+
+<section id="terminal" hidden>
+<pre id="screen" tabindex="0" aria-label="Terminal output"></pre>
+<div class="keys"><button data-key="&#3;">Ctrl C</button><button data-key="&#9;">Tab</button><button data-key="&#27;[A">Last</button><button id="clear">Clear</button></div>
+<form class="send" id="line"><input id="command" aria-label="Command" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Command"><button class="main">Send</button></form>
+<h2>From a computer</h2>
+<div class="list"><button id="only"><b>Use only the terminal app</b><small>Turns this page off until the dongle is plugged in again</small></button></div>
+</section>
+
+<section id="gone" hidden>
+<p>This page is off. On the computer, join the same network and run:</p>
+<pre>nc 192.168.4.1 23</pre>
+<p>To bring the page back, unplug the dongle and plug it in again.</p>
+</section>
+
+<dialog id="box"><form method="dialog" id="boxform"><h3 id="boxtitle"></h3><div id="boxbody"></div><div class="row" id="boxrow"></div></form></dialog>
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const HINTS = {
+  "network-restart": "Try this first", "wifi-join": "When the home network changed or is down", "ssh-restart": "When only the remote login fails",
+  "firewall-open": "To find out if the firewall is the cause", "firewall-close": "Back to the usual rules now", "wifi-scan": "What the node can see from here",
+  logs: "Last 30 since the node started", poweroff: "Comes back only by unplugging its cable",
+};
+const GROUPS = { fix: ["network-restart", "wifi-join", "ssh-restart", "firewall-open", "firewall-close"], look: ["logs", "wifi-scan"], power: ["reboot", "poweroff"] };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The token lives only in this page: every request carries it in a header, which other sites cannot send.
+let token = "";
+async function call(path, data) {
+  const r = await fetch("/api/" + path, { method: "POST", headers: { "X-Rescue": token || "none" }, body: new URLSearchParams(data ?? {}) });
+  if (r.status === 401) { token = ""; show("login"); }
+  return r;
+}
+// Logging in and repairs take a while: the dongle answers at once and the page asks until it ends.
+async function settle() {
+  for (let lost = 0; ; await sleep(600)) {
+    let s;
+    try { s = await (await call("poll")).json(); lost = 0; } catch { if (++lost > 20) throw new Error("lost"); continue; }
+    if (s.state !== "login" && s.state !== "running") return s;
+  }
+}
+async function real(path, body) {
+  if (path === "actions") { path = "run"; body = { action: "list" }; }
+  const first = await (await call(path, body)).json();
+  if (!first.ok) return path === "run" ? { ok: false, lines: [first.error] } : first;
+  if (path === "login" || path === "resume") {
+    token = first.token;
+    const s = await settle();
+    if (s.state !== "ready") token = "";
+    return { ok: s.state === "ready", error: s.error, key: s.key };
+  }
+  return path === "run" ? (await settle()).result : first;
+}
+const api = window.mockApi ?? real;
+const store = { get: () => { try { return localStorage.getItem("rescue-key"); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem("rescue-key", v) : localStorage.removeItem("rescue-key"); } catch {} } };
+let actions = [];
+
+function show(id) {
+  for (const s of ["login", "home", "terminal", "gone"]) $(s).hidden = s !== id;
+  $("back").hidden = id !== "terminal";
+  $("out").hidden = id !== "home";
+  scrollTo(0, 0);
+}
+
+function ask(title, body, buttons) {
+  $("boxtitle").textContent = title; $("boxtitle").className = "";
+  $("boxbody").replaceChildren(...body);
+  $("boxrow").replaceChildren(...buttons);
+  if (!$("box").open) $("box").showModal();
+}
+const closer = (text = "Close") => el("button", { type: "button", textContent: text, onclick: () => $("box").close() });
+
+async function run(a) {
+  if (a.id === "wifi-join") return join(a);
+  if (a.confirm) return ask(a.label, [el("p", { textContent: a.confirm })], [closer("Cancel"), el("button", { type: "button", className: "main", textContent: "Continue", onclick: () => go(a) })]);
+  go(a);
+}
+
+function join(a) {
+  const ssid = el("input", { autocapitalize: "none", autocomplete: "off", maxLength: 32 }), pass = el("input", { type: "password", autocomplete: "off", maxLength: 63 });
+  ask(a.label, [el("p", { textContent: "If it does not connect, the node goes back to the network it was on." }), el("label", { textContent: "Network name" }, ssid), el("label", { textContent: "Password" }, pass)],
+    [closer("Cancel"), el("button", { type: "button", className: "main", textContent: "Join", onclick: () => ssid.value.trim() && go(a, { ssid: ssid.value.trim(), password: pass.value }) })]);
+}
+
+async function go(a, args) {
+  ask(a.label, [el("p", { textContent: "Working" , className: "wait" })], []);
+  let r;
+  try { r = await api("run", { action: a.id, ...args }); } catch { r = { ok: false, lines: ["The dongle did not answer. Stay close to it and try again."] }; }
+  ask(a.label, [el("p", { textContent: r.ok ? "Done" : "It did not work", className: r.ok ? "good" : "bad" }), el("pre", { id: "answer", textContent: r.lines.join("\n") })], [closer()]);
+  if (r.ok) status();
+}
+
+async function status() {
+  $("refresh").textContent = "Checking"; $("refresh").className = "link wait";
+  let r;
+  try { r = await api("run", { action: "status" }); } catch { r = { lines: ["Dongle: no answer"] }; }
+  $("status").replaceChildren(...r.lines.flatMap((l) => {
+    const i = l.includes(": ") ? l.indexOf(": ") : 0, v = i ? l.slice(i + 2) : l;
+    const paused = /^(docker|SSD): (inactive|off)/.test(l); // the node turns them off for the dongle
+    if (paused) return [el("dt", { textContent: l.slice(0, i) }), el("dd", { textContent: "paused for rescue" })];
+    const bad = /^(none|failing|no answer|failed|inactive|off)/.test(v), ok = /^(ok|active|mounted)/.test(v);
+    return [el("dt", { textContent: l.slice(0, i) }), el("dd", { textContent: v, className: bad ? "bad" : ok ? "ok" : "" })];
+  }));
+  $("refresh").textContent = "Check again"; $("refresh").className = "link";
+}
+
+async function enter() {
+  actions = await api("actions");
+  for (const [group, ids] of Object.entries(GROUPS))
+    $(group).replaceChildren(...ids.map((id) => actions.find((a) => a.id === id)).filter(Boolean).map((a) =>
+      el("button", { disabled: !a.available, onclick: () => run(a) }, el("b", { textContent: a.label }), el("small", { textContent: HINTS[a.id] ?? "" }))));
+  $("look").append(el("button", { onclick: openTerminal }, el("b", { textContent: "Terminal" }), el("small", { textContent: "Type any command" })));
+  show("home");
+  status();
+}
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("error").hidden = true; $("enter").disabled = true; $("enter").className = "main wait";
+  const r = await api("login", { user: $("user").value.trim(), password: $("password").value, remember: $("remember").checked ? 1 : 0 })
+    .catch(() => ({ error: "The dongle did not answer. Stay close to it and try again." }));
+  $("enter").disabled = false; $("enter").className = "main"; $("password").value = "";
+  if (!r.ok) { $("error").textContent = r.error; $("error").hidden = false; return; }
+  if (r.key) store.set(r.key);
+  enter();
+};
+$("out").onclick = async () => { await api("logout", { forget: 1 }).catch(() => {}); token = ""; store.set(null); show("login"); };
+$("back").onclick = () => { closeTerminal?.(); show("home"); };
+$("refresh").onclick = status;
+
+// terminal: whole lines, with the escape codes removed; a full terminal is one `nc` away
+let sendKeys, closeTerminal;
+function print(text) {
+  const s = $("screen"), end = s.scrollTop + s.clientHeight > s.scrollHeight - 30;
+  s.textContent = (s.textContent + text.replace(/\x1b\][^\x07]*\x07|\x1b\[[0-9;?]*[A-Za-z]|\x1b[=>]|\r/g, "")).slice(-20000);
+  if (end) s.scrollTop = s.scrollHeight;
+}
+function openTerminal() {
+  show("terminal");
+  if (window.mockTerminal) { sendKeys = window.mockTerminal(print); return; }
+  let open = true;
+  const text = new TextDecoder();
+  sendKeys = (k) => open && call("terminal-keys", { keys: k });
+  closeTerminal = () => { open = false; closeTerminal = null; call("terminal-close"); };
+  (async () => {
+    if (!(await (await call("terminal-open")).json()).ok) return print("[the dongle is busy, go back and try again]\n");
+    for (let lost = 0; open && lost < 20; await sleep(250)) {
+      try {
+        const r = await call("terminal-read");
+        print(text.decode(await r.arrayBuffer(), { stream: true }));
+        if (r.status !== 200) break;
+        lost = 0;
+      } catch { lost++; }
+    }
+    if (open) print("\n[closed]\n");
+    open = false;
+  })();
+}
+$("line").onsubmit = (e) => { e.preventDefault(); sendKeys($("command").value + "\r"); $("command").value = ""; };
+for (const b of document.querySelectorAll("[data-key]")) b.onclick = () => sendKeys(b.dataset.key);
+$("clear").onclick = () => ($("screen").textContent = "");
+$("only").onclick = () => ask("Use only the terminal app", [el("p", { textContent: "This page stops until the dongle is plugged in again. Continue?" })],
+  [closer("Cancel"), el("button", { type: "button", className: "main", textContent: "Turn the page off", onclick: async () => { await api("terminal-only", {}); $("box").close(); show("gone"); } })]);
+
+(async () => { const key = store.get(); if (!key) return; const r = await api("resume", { key }).catch(() => ({})); r.ok ? enter() : store.set(null); })();
+}
+</script></body></html>

@@ -1,11 +1,11 @@
 # rescue-bridge
 
-Firmware for an ESP32 USB dongle that gives an emergency serial console on `rock-01` over the dongle's own Wi-Fi network. Usage and node setup: [docs/recovery.md](../../docs/recovery.md#rescue-dongle).
+Firmware for an ESP32 USB dongle that gives emergency access to `rock-01` over the dongle's own Wi-Fi network: a page with ready-made repairs, and the serial console. Usage and node setup: [docs/recovery.md](../../docs/recovery.md#rescue-dongle).
 
 ```mermaid
 flowchart LR
-  computer["Your computer<br/>nc 192.168.4.1 23"]
-  dongle["ESP32 dongle<br/>Wi-Fi access point, TCP port 23"]
+  computer["Phone or computer<br/>page, or nc 192.168.4.1 23"]
+  dongle["ESP32 dongle<br/>Wi-Fi access point, page, TCP port 23"]
   node["rock-01<br/>agetty, login, shell"]
   computer <-- "Wi-Fi rock-rescue" --> dongle
   dongle <-- "USB serial, 115200 baud" --> node
@@ -18,9 +18,23 @@ flowchart LR
 | Wi-Fi | Access point `rock-rescue`, WPA2, channel 1 |
 | Stations | 1 at a time; idle stations dropped after 60 s |
 | Dongle address | `192.168.4.1` |
+| Page | `http://192.168.4.1`, opens by itself on most phones (captive portal) |
 | TCP | Port 23, raw bytes (no telnet negotiation), one connection; a new connection replaces the previous one |
 | Serial | USB CDC, 115200 baud, 8N1 |
 | No client connected | Serial input is discarded |
+| Page and console | One at a time. A console connection closes the session of the page first |
+
+## Page
+
+Log in with a user of the node that can use `sudo`. The dongle types the login on the serial line, opens a shell and runs [`charmlab-rescue`](../../node/charmlab-status/README.md#rescue-actions), so the page only offers that fixed list of repairs. The terminal of the page works line by line; for editors and other full-screen programs use `nc`.
+
+| Item | Rule |
+| --- | --- |
+| Log out | By hand, after 15 minutes without use, or 30 seconds after the phone leaves the network |
+| Skip the password next time | The password stays on the dongle, encrypted with AES-256-GCM. The key is random and stays only in the browser. Log out erases both |
+| Terminal only | The page and the captive portal stop until the dongle is plugged in again |
+
+[web/index.html](web/index.html) is the whole page. The build compresses it into `include/page.h`.
 
 ## Hardware
 
@@ -34,6 +48,7 @@ Requires [PlatformIO](https://platformio.org/).
 cp include/secrets.example.h include/secrets.h   # then set kApPassword
 pio run                                          # build
 pio run -t upload                                # flash, with the dongle plugged into this computer
+sh test/host/run.sh                              # tests of the login and repairs, against a simulated node
 ```
 
 `secrets.h` is ignored by git. The build fails if the password has fewer than 8 or more than 63 characters.
@@ -42,4 +57,7 @@ pio run -t upload                                # flash, with the dongle plugge
 
 - WPA2 password and the node user's password are the only barriers: use strong ones.
 - Traffic inside the network is protected only by WPA2.
+- The page uses HTTP, so the password also depends on WPA2. A random token, sent in a header that other sites cannot set, goes with every request.
+- The browser never stores the password: `192.168.4.1` is the address of many ESP32 devices, and a page from any of them could read it.
+- `nc` leaves the shell open if it is closed without `exit`.
 - Keep the dongle unplugged when not in use.

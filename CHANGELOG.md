@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Firewall: SSH also over IPv6 link-local addresses.
 - `node/charmlab-status/install.sh`: installs and updates the status service with one command.
 - `charmlab-status` shows the Wi-Fi address when the node has no wired one.
+- `deploy/install-tailscale.sh`: installs Tailscale and connects the node with one command.
+- Rescue dongle: a page that opens by itself on the phone, with ready-made repairs and a simple terminal, for people who do not use one.
+- `charmlab-rescue`: a fixed list of repairs for a node without network (status, network, Wi-Fi, SSH, firewall for 10 minutes, logs, power).
 - `deploy/install-rescue-dongle.sh`: sets up the node side of the rescue dongle with one command.
 - Rescue dongle: the node turns the USB 3.0 SSD off while the dongle is plugged in, because its noise at 2.4 GHz drowns the dongle's Wi-Fi, and turns it and Docker back on when the dongle leaves.
 - Status panel: reads the node as soon as the Wi-Fi connects, and reports the connection and the screen on the serial port.

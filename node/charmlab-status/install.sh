@@ -28,6 +28,8 @@ trap 'rm -rf "$build"' EXIT
 cp -r "$here/pyproject.toml" "$here/README.md" "$here/src" "$build/"
 "$app/venv/bin/pip" install --quiet --disable-pip-version-check --upgrade --force-reinstall --no-deps "$build"
 
+ln -sf "$app/venv/bin/charmlab-rescue" /usr/local/sbin/charmlab-rescue
+
 echo "==> configuration"
 keep() { [[ -e $config/$1 ]] && echo "    $config/$1 kept"; }
 keep charmlab-status.toml || {

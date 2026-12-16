@@ -213,14 +213,10 @@ Rules for every Docker service are in [deploy/stacks/README.md](../deploy/stacks
 Tailscale:
 
 ```bash
-CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
-curl -fsSL "https://pkgs.tailscale.com/stable/debian/$CODENAME.noarmor.gpg" | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
-curl -fsSL "https://pkgs.tailscale.com/stable/debian/$CODENAME.tailscale-keyring.list" | sudo tee /etc/apt/sources.list.d/tailscale.list
-sudo apt update
-sudo apt install -y tailscale
-sudo tailscale up
-sudo ufw allow in on tailscale0
+sudo deploy/install-tailscale.sh
 ```
+
+The script checks the key of the repository, installs Tailscale, accepts connections from it in the firewall, turns its automatic updates on and prints a link. Open the link in a browser to authorize the node. The node does not use the DNS of Tailscale.
 
 1. In the Tailscale admin console, disable key expiry for `rock-01`.
 2. From outside the home, SSH and admin pages only through Tailscale.
