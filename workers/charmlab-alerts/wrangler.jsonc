@@ -4,6 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  "preview_urls": false,
   // Every minute, checks from outside the addresses in the MONITORS secret.
   "triggers": { "crons": ["* * * * *"] },
   "durable_objects": { "bindings": [{ "name": "WATCHER", "class_name": "Watcher" }] },

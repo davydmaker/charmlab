@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
     "setup": "node scripts/setup.mjs",
     "monitors": "node scripts/monitors.mjs",
     "test": "vitest run",

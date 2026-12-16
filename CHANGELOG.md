@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-16
+
+### Fixed
+
+- `charmlab-alerts`: `npm run deploy` publishes to the address chosen in `npm run setup`, so an update does not turn the `workers.dev` address on again. Preview addresses are off.
+
 ## [0.10.1] - 2026-12-16
 
 ### Changed
@@ -177,7 +183,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/davydmaker/charmlab/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/davydmaker/charmlab/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/davydmaker/charmlab/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/davydmaker/charmlab/compare/v0.8.0...v0.9.0

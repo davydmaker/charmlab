@@ -91,6 +91,10 @@ npm run monitors
 
 After changing `monitors.json`, run only the last command. The health token stays in the Worker.
 
+### Updates
+
+After changing the code or the dependencies, `npm run deploy` publishes to the address chosen in `setup`. Do not run `wrangler deploy` directly: it turns the `workers.dev` address on again.
+
 ### Own address
 
 The whole project shares one host, `charmlab.<domain>`: `/alerts` goes to this Worker and `/health` goes to the node through the tunnel. The Worker answers even when the node is off.
@@ -102,3 +106,5 @@ The whole project shares one host, `charmlab.<domain>`: `/alerts` goes to this W
 ```bash
 ssh -t <user>@<rock-01-ip> 'sudo charmlab/node/charmlab-status/set-alerts.sh https://charmlab.<domain>/alerts'
 ```
+
+4. Optional, in Security rules of `<domain>`: a rate limiting rule that blocks an IP after 5 requests to the path `/alerts` in 10 seconds. The free plan has one rule. Requests that it blocks do not reach the Worker, so a flood does not use up the daily limit; the node sends again what was refused.

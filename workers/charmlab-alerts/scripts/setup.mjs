@@ -6,13 +6,13 @@ import { randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
+import { deploy, HOST_FILE, savedHost } from "./deploy.mjs";
 import { readIfExists } from "./files.mjs";
 import { deleteHealthToken, monitorSecrets } from "./monitors.mjs";
 import { wrangler } from "./wrangler.mjs";
 
 const TELEGRAM = process.env.TELEGRAM_API ?? "https://api.telegram.org";
 const TOKEN_FILE = new URL("../.alerts-token", import.meta.url);
-const HOST_FILE = new URL("../.alerts-host", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function ask(question, { hidden = false } = {}) {
@@ -97,7 +97,7 @@ async function askOthers() {
 
 /** Host of the Worker on the user's own domain, remembered between runs. Empty means workers.dev. */
 async function askHost() {
-  const saved = readIfExists(HOST_FILE).trim();
+  const saved = savedHost();
   for (;;) {
     const host = (await ask(`Host on your domain in Cloudflare, such as charmlab.<domain> (empty for ${saved || "workers.dev"}): `)).toLowerCase() || saved;
     if (!host) return "";
@@ -128,7 +128,7 @@ try {
   console.log("==> address");
   const host = await askHost();
   console.log("\n==> deploy");
-  const output = await wrangler(host ? ["deploy", "--route", `${host}/alerts`] : ["deploy"]);
+  const output = await deploy(host);
   const url = host ? `https://${host}` : /https:\/\/[\w.-]+\.workers\.dev/.exec(output)?.[0];
   const base = url ?? (await ask("Address of the Worker (https://...): "));
   const endpoint = `${base.replace(/\/+$/, "")}/alerts`;
