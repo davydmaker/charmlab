@@ -7,7 +7,7 @@ import type { Env, Fetch } from "../src/channels";
 import { parseMonitors } from "../src/monitors";
 import { duration } from "../src/texts";
 import type { IncidentStore } from "../src/telegram";
-import { check, watch } from "../src/watch";
+import { check, watch, Watcher } from "../src/watch";
 
 const NODE = { name: "rock-01", url: "https://charmlab.example.com/health", after_minutes: 5, node: true };
 const SITE = { name: "site", url: "https://site.example.com/", after_minutes: 3 };
@@ -42,7 +42,10 @@ function world(config: object = { time_zone: "America/Recife", monitors: [NODE] 
   return w;
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("watch", () => {
   it("stores and sends nothing while everything answers", async () => {
@@ -193,5 +196,25 @@ describe("parseMonitors", () => {
 describe("duration", () => {
   it("is short", () => {
     expect([0.5, 1, 60, 72, 26 * 60, 48 * 60].map((m) => duration(m * MINUTE))).toEqual(["30 s", "1 min", "1 h", "1 h 12 min", "1 d 2 h", "2 d"]);
+  });
+});
+
+describe("Watcher", () => {
+  const deliver = (answer: () => Promise<Response>) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", answer);
+    const storage = { get: async () => undefined, put: async () => {}, delete: async () => true };
+    const alert: Alert = { level: "critical", title: "a", message: "b", source: "c", id: "d" };
+    return new Watcher({ storage } as never, { TELEGRAM_TOKEN: "secret-bot", TELEGRAM_CHAT_ID: "42" } as Env).fetch(
+      new Request("https://watcher/telegram", { method: "POST", body: JSON.stringify(alert) }),
+    );
+  };
+
+  it("reports a failed delivery without the details of the error", async () => {
+    const refused = await deliver(async () => new Response("internal text", { status: 500 }));
+    expect([refused.status, await refused.text()]).toEqual([502, "telegram answered 500"]);
+    const lost = await deliver(async () => Promise.reject(new TypeError("https://api.telegram.org/botsecret-bot")));
+    expect([lost.status, await lost.text()]).toEqual([502, "telegram did not answer"]);
+    expect((await deliver(async () => Response.json({ result: { message_id: 1 } }))).status).toBe(204);
   });
 });

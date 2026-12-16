@@ -77,4 +77,5 @@ A change is not done until the checks of the parts it touches pass: build for `s
 - Every change from contributors and agents reaches `main` through a pull request with the required checks green, merged with squash. Only the maintainer can push to `main` directly (ruleset bypass); agents never push to `main`.
 - Commits must be signed. A pull request with an unsigned commit cannot be merged, even with squash.
 - Never update a Dependabot or third-party pull request with "Update branch" or `gh pr update-branch`: the generated commit is unsigned. Comment `@dependabot rebase`, or `@dependabot recreate` when someone else changed the branch.
-- Add user-facing changes to the `[Unreleased]` section of `CHANGELOG.md`.
+- User-facing changes go in `CHANGELOG.md`. In a pull request, add them to the `[Unreleased]` section. The maintainer turns each change into a version with its date: minor for something new, patch for fixes and small adjustments. Never raise the major version: the project stays in 0.x while it is being built.
+- Each version has a signed tag, `v<version>`, on the commit that added it to the changelog. Tags cannot be changed or deleted after they are pushed.

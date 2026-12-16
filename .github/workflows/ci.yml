@@ -25,13 +25,13 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      - uses: step-security/harden-runner@v2.23.0
+      - uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -59,7 +59,7 @@ jobs:
       run:
         working-directory: node/charmlab-status
     steps:
-      - uses: step-security/harden-runner@v2.23.0
+      - uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -86,7 +86,7 @@ jobs:
       matrix:
         project: [rescue-bridge, status-panel]
     steps:
-      - uses: step-security/harden-runner@v2.23.0
+      - uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1

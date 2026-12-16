@@ -24,7 +24,7 @@ jobs:
       security-events: write # upload the SARIF to code scanning
       id-token: write # publish the results to the OpenSSF API
     steps:
-      - uses: step-security/harden-runner@v2.23.0
+      - uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1

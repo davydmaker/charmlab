@@ -22,7 +22,7 @@ jobs:
       contents: read
       security-events: write # upload results to code scanning
     steps:
-      - uses: step-security/harden-runner@v2.23.0
+      - uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1

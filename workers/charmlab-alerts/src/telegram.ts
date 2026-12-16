@@ -28,7 +28,7 @@ export interface IncidentStore {
   delete(key: string): Promise<unknown>;
 }
 
-class TelegramError extends Error {
+export class TelegramError extends Error {
   constructor(
     readonly status: number,
     detail: string,

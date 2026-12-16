@@ -3,9 +3,10 @@
 // Usage: npm run setup
 
 import { randomBytes, randomInt } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
+import { readIfExists } from "./files.mjs";
 import { deleteHealthToken, monitorSecrets } from "./monitors.mjs";
 import { wrangler } from "./wrangler.mjs";
 
@@ -96,7 +97,7 @@ async function askOthers() {
 
 /** Host of the Worker on the user's own domain, remembered between runs. Empty means workers.dev. */
 async function askHost() {
-  const saved = existsSync(HOST_FILE) ? readFileSync(HOST_FILE, "utf8").trim() : "";
+  const saved = readIfExists(HOST_FILE).trim();
   for (;;) {
     const host = (await ask(`Host on your domain in Cloudflare, such as charmlab.<domain> (empty for ${saved || "workers.dev"}): `)).toLowerCase() || saved;
     if (!host) return "";
@@ -119,7 +120,7 @@ async function sendTest(endpoint, token) {
   throw new Error("The Worker did not answer the test");
 }
 
-const alertsToken = existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, "utf8").trim() : randomBytes(32).toString("hex");
+const alertsToken = readIfExists(TOKEN_FILE).trim() || randomBytes(32).toString("hex");
 writeFileSync(TOKEN_FILE, alertsToken, { mode: 0o600 });
 
 try {

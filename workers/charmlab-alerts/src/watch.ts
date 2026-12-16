@@ -2,7 +2,7 @@ import type { Alert, Field } from "./alert";
 import type { Env, Fetch, TelegramSender } from "./channels";
 import { deliver } from "./deliver";
 import { type Monitor, parseMonitors, type WatchConfig } from "./monitors";
-import { type IncidentStore, sendTelegram } from "./telegram";
+import { type IncidentStore, sendTelegram, TelegramError } from "./telegram";
 import { duration, t, type TextKey } from "./texts";
 
 const CHECK_TIMEOUT_MS = 10_000;
@@ -145,7 +145,9 @@ export class Watcher implements DurableObject {
       await this.telegram(await request.json<Alert>());
       return new Response(null, { status: 204 });
     } catch (e) {
-      return new Response(e instanceof Error ? e.message : String(e), { status: 502 });
+      console.error(`telegram delivery failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      const reason = e instanceof TelegramError ? `telegram answered ${e.status}` : "telegram did not answer";
+      return new Response(reason, { status: 502 });
     }
   }
 }
