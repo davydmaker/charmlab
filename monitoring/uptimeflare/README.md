@@ -6,12 +6,12 @@ External checks run by [UptimeFlare](https://github.com/lyc8503/UptimeFlare) on 
 
 | Monitor | Type | Target | Interval | Alert after |
 | --- | --- | --- | --- | --- |
-| `rock-01` | HTTP | `https://health.<domain>/health` with header `X-Charmlab-Token: <health-token>` | 1 min | 5 min |
+| `rock-01` | HTTP | `https://charmlab.<domain>/health` with header `X-Charmlab-Token: <health-token>` | 1 min | 5 min |
 | Each exposed service | HTTP | Its public URL | 1 min | 3 min |
 
 ## Notifications
 
-Webhook to `https://alerts.<domain>/alerts` with `Authorization: Bearer <alerts-token>` and a JSON body following [docs/status-api.md](../../docs/status-api.md#post-alerts):
+Webhook to `https://charmlab.<domain>/alerts` with `Authorization: Bearer <alerts-token>` and a JSON body following [docs/status-api.md](../../docs/status-api.md#post-alerts):
 
 | Event | `level` | `title` | `source` |
 | --- | --- | --- | --- |

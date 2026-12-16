@@ -43,7 +43,7 @@ Served by `charmlab-status` on port 8080, LAN only (firewall). Read by the statu
 
 ## GET /health
 
-Served by `charmlab-status` on port 8080 and published only through the tunnel as `health.<domain>/health`.
+Served by `charmlab-status` on port 8080 and published only through the tunnel as `charmlab.<domain>/health`.
 
 | Request | Answer |
 | --- | --- |
@@ -54,13 +54,13 @@ Served by `charmlab-status` on port 8080 and published only through the tunnel a
 
 ## POST /alerts
 
-Served by the `charmlab-alerts` Worker at `alerts.<domain>`.
+Served by the `charmlab-alerts` Worker at `charmlab.<domain>/alerts`.
 
 Request:
 
 ```http
 POST /alerts HTTP/1.1
-Host: alerts.<domain>
+Host: charmlab.<domain>
 Authorization: Bearer <token>
 Content-Type: application/json
 

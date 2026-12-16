@@ -48,7 +48,7 @@ npx wrangler login
 npm run setup
 ```
 
-`setup` deploys the Worker, asks for the channels you want, sets the secrets and sends a test alert. Leave a channel empty to skip it, and run it again to add one later. Nothing secret is shown on the screen.
+`setup` asks for the address, deploys the Worker, asks for the channels you want, sets the secrets and sends a test alert. Leave a channel empty to skip it, and run it again to add one later. Nothing secret is shown on the screen.
 
 | Channel | Before running |
 | --- | --- |
@@ -63,4 +63,14 @@ scp .alerts-token <user>@<rock-01-ip>:
 ssh -t <user>@<rock-01-ip> 'sudo charmlab/node/charmlab-status/set-alerts.sh https://charmlab-alerts.<account>.workers.dev/alerts .alerts-token'
 ```
 
-Optional: in the dashboard, add the custom domain `alerts.<domain>` to the Worker and run `set-alerts.sh` with that address.
+### Own address
+
+The whole project shares one host, `charmlab.<domain>`: `/alerts` goes to this Worker and `/health` goes to the node through the tunnel. The Worker answers even when the node is off.
+
+1. In the DNS of `<domain>`, create the proxied record that a route needs: type `AAAA`, name `charmlab`, content `100::`. Skip this step if the tunnel already created the name.
+2. Run `npm run setup` and type `charmlab.<domain>` as the host. The `workers.dev` address goes off.
+3. Give the new address to the node. The token stays the same:
+
+```bash
+ssh -t <user>@<rock-01-ip> 'sudo charmlab/node/charmlab-status/set-alerts.sh https://charmlab.<domain>/alerts'
+```

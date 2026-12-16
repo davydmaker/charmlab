@@ -39,7 +39,7 @@ def test_http_service_needs_http_scheme(tmp_path):
 
 def test_alerts_endpoint_needs_https(tmp_path):
     text = (HERE / "charmlab-status.example.toml").read_text(encoding="utf-8")
-    (tmp_path / "charmlab-status.toml").write_text(text.replace("https://alerts.", "http://alerts."))
+    (tmp_path / "charmlab-status.toml").write_text(text.replace('endpoint = "https://', 'endpoint = "http://'))
     with pytest.raises(ValueError, match="https"):
         load(tmp_path)
 

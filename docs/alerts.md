@@ -55,12 +55,12 @@ Each problem has a single source, so it is reported once.
 
 ## Health address
 
-1. In the tunnel, hostname `health.<domain>` pointing to `http://127.0.0.1:8080`, with a path rule for `/health` only and everything else answered with `http_status:404`.
+1. In the tunnel, hostname `charmlab.<domain>` pointing to `http://127.0.0.1:8080`, with a path rule for `/health` only and everything else answered with `http_status:404`.
 2. `charmlab-status` answers `/health` with 200 only when the `X-Charmlab-Token` header matches; otherwise 404. Contract in [status-api.md](status-api.md).
 
 ## charmlab-alerts Worker
 
-- Address: `charmlab-alerts.<account>.workers.dev`, or `alerts.<domain>` with a custom domain. `POST /alerts` with `Authorization: Bearer <token>`. Contract in [status-api.md](status-api.md#post-alerts).
+- Address: `charmlab-alerts.<account>.workers.dev`, or `charmlab.<domain>` on your own domain, where the route `/alerts` runs before the tunnel. `POST /alerts` with `Authorization: Bearer <token>`. Contract in [status-api.md](status-api.md#post-alerts).
 - Code and deployment: [workers/charmlab-alerts/](../workers/charmlab-alerts/).
 
 ## UptimeFlare
@@ -69,7 +69,7 @@ Setup in [monitoring/uptimeflare/](../monitoring/uptimeflare/).
 
 | Monitor | Type | Target | Interval | Alert after |
 | --- | --- | --- | --- | --- |
-| `rock-01` | HTTP | `https://health.<domain>/health` with the `X-Charmlab-Token` header | 1 min | 5 min |
+| `rock-01` | HTTP | `https://charmlab.<domain>/health` with the `X-Charmlab-Token` header | 1 min | 5 min |
 | Each exposed service | HTTP | Public URL | 1 min | 3 min |
 
 - Check location: São Paulo, if available in UptimeFlare's city list.

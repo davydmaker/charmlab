@@ -9,6 +9,7 @@ import { createInterface } from "node:readline";
 
 const TELEGRAM = process.env.TELEGRAM_API ?? "https://api.telegram.org";
 const TOKEN_FILE = new URL("../.alerts-token", import.meta.url);
+const HOST_FILE = new URL("../.alerts-host", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function ask(question, { hidden = false } = {}) {
@@ -105,6 +106,20 @@ async function askOthers() {
   return secrets;
 }
 
+/** Host of the Worker on the user's own domain, remembered between runs. Empty means workers.dev. */
+async function askHost() {
+  const saved = existsSync(HOST_FILE) ? readFileSync(HOST_FILE, "utf8").trim() : "";
+  for (;;) {
+    const host = (await ask(`Host on your domain in Cloudflare, such as charmlab.<domain> (empty for ${saved || "workers.dev"}): `)).toLowerCase() || saved;
+    if (!host) return "";
+    if (/^([a-z0-9-]+\.){2,}[a-z]{2,}$/.test(host)) {
+      writeFileSync(HOST_FILE, `${host}\n`);
+      return host;
+    }
+    console.log("Type only the host, without https:// and without a path.");
+  }
+}
+
 async function sendTest(endpoint, token) {
   const body = JSON.stringify({ level: "critical", title: "Test", message: "Alerts from charmlab are working.", source: "setup" });
   // a new address and new secrets take a moment to reach every Cloudflare location
@@ -120,8 +135,11 @@ const alertsToken = existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, "utf8").tr
 writeFileSync(TOKEN_FILE, alertsToken, { mode: 0o600 });
 
 try {
-  console.log("==> deploy");
-  const url = /https:\/\/[\w.-]+\.workers\.dev/.exec(await wrangler(["deploy"]))?.[0];
+  console.log("==> address");
+  const host = await askHost();
+  console.log("\n==> deploy");
+  const output = await wrangler(host ? ["deploy", "--route", `${host}/alerts`] : ["deploy"]);
+  const url = host ? `https://${host}` : /https:\/\/[\w.-]+\.workers\.dev/.exec(output)?.[0];
   const base = url ?? (await ask("Address of the Worker (https://...): "));
   const endpoint = `${base.replace(/\/+$/, "")}/alerts`;
 
