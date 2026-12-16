@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-16
+
+### Added
+
+- 4 mm flat cable clip, for the thin power cable of the switch, which slips out of the 5 mm one.
+
+### Changed
+
+- Parts list: the fan panel also holds the rubber mounts that come with Noctua fans, and the fan panel, the keyboard holder and the upright clips are marked as printed and tested.
+
+### Fixed
+
+- Flat clips: the underside of the pins is a point instead of a flat face printed in the air, which sagged and jammed in the honeycomb.
+
 ## [0.11.0] - 2026-12-16
 
 ### Changed
@@ -191,7 +205,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/davydmaker/charmlab/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/davydmaker/charmlab/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/davydmaker/charmlab/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/davydmaker/charmlab/compare/v0.10.0...v0.10.1

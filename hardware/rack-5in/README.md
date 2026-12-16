@@ -60,7 +60,7 @@ Front panels are 126 mm wide, 2 mm thick, with three mounting slots per U on eac
 | --- | --- | --- | --- |
 | Node, 2U: ROCK Pi 4B+ with an AE002 heatsink and a 1.28" round display | [node-round-display.stl](stl/modules/node-round-display.stl) | 1 | Checked with a ROCK Pi 4B+ on an AE002 heatsink: 59.3 mm wide with the HDMI port, 32.5 mm tall, ports 2 mm past the heatsink; and a GC9A01 1.28" display board of 36.5 x 44.5 mm with the glass 1.8 mm over the board. The ports sit 17.5 mm behind the front face, so an up-angled USB-A ribbon plug (8 mm out of the port, 17 mm bend above the ports) turns back inside the rack. A honeycomb front covers the ribbon, with openings for Ethernet (21 x 37 mm) and for the two USB 2.0 ports (22 x 37 mm), tall enough for a finger to reach the latch of the cable or a short USB receiver from below |
 | Switch, 2U: TP-Link TL-SG105E | [switch-tl-sg105e.stl](stl/modules/switch-tl-sg105e.stl) | 1 | Checked on a TL-SG105E: 100 x 99 x 25 mm, no feet. Fits a body up to 100.8 mm wide and 25.2 mm tall |
-| Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart, 5.3 mm wide for the fan screws that come with Noctua fans (5 mm thread, 10 mm long) |
+| Fans, 2U: two 40 x 40 x 10 mm fans | [fans-2x40.stl](stl/modules/fans-2x40.stl) | 1 | Holes 32 mm apart, 5.3 mm wide for what comes with a Noctua NF-A4x10: the NA-AV3 rubber mounts, quieter, or the fan screws (5 mm thread, 10 mm long). Printed and tested with both fans running |
 | Status panel, 1U: 2.25" strip display, 5 mm RGB LED and one button | [status-panel.stl](stl/modules/status-panel.stl) | 1 | Checked with an ST7789P3 2.25" 76x284 board: 73.1 x 21.1 mm, 4 mm thick with the display case. The rail on the pin end overlaps the board by 0.3 mm, clear of the solder holes 0.9 mm from the end. The 5 mm LED (6 mm flange) goes in a 5.3 mm sleeve, and the ESP32-C3 SuperMini (18.2 mm wide, 24.1 mm with the USB-C) lies in its tray with the USB-C end open for the cable plug |
 
 Options:
@@ -75,13 +75,14 @@ Options:
 | Part | File | Qty | Notes |
 | --- | --- | --- | --- |
 | Charger holder, at the back, with a window for the power cables | [charger-holder.stl](stl/accessories/charger-holder.stl) | 1 | Checked with a UGREEN X765 (100 W): 88.2 x 81 x 33.5 mm with its feet. The charger stands with the feet toward the rack, the USB-C ports at the bottom and the ports facing the window side. Straight plugs need 37 to 55 mm before the cable bends, so each cable makes a wide loop outside, up to the keyboard holder, and goes in through the window. The bar between the two openings takes a hook-and-loop strap |
-| Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
-| Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | Measure first: cables from 5.5 to 7.4 mm thick (a 6 mm Cat6 fits) |
-| Cable clips, 5 mm, upright | [cable-clip-5.stl](stl/accessories/cable-clip-5.stl) | 1 | Measure first: cable thickness |
-| Cable clips, 5 mm, flat | [cable-clip-5-flat.stl](stl/accessories/cable-clip-5-flat.stl) | 3 | Measure first: cable thickness |
+| Cable clips, 7 mm, upright | [cable-clip-7.stl](stl/accessories/cable-clip-7.stl) | 2 | Printed and tested with two 3.5 mm fan cables side by side |
+| Cable clips, 7 mm, flat | [cable-clip-7-flat.stl](stl/accessories/cable-clip-7-flat.stl) | 2 | The ring holds a 6 mm Cat6. For cables from 5.5 to 7 mm thick |
+| Cable clips, 5 mm, upright | [cable-clip-5.stl](stl/accessories/cable-clip-5.stl) | 1 | Same ring, for a cable that goes up the side |
+| Cable clips, 5 mm, flat | [cable-clip-5-flat.stl](stl/accessories/cable-clip-5-flat.stl) | 2 | The ring holds a 3.9 mm cable. For cables from 3.8 to 5 mm thick; a thinner one slips out |
+| Cable clip, 4 mm, flat | [cable-clip-4-flat.stl](stl/accessories/cable-clip-4-flat.stl) | 1 | For the 3.2 mm power cable of the switch; cables from 3 to 4 mm thick |
 | Ribbon clips, upright | [ribbon-clip.stl](stl/accessories/ribbon-clip.stl) | 2 | Checked with an ADT-Link ribbon (9 x 2 mm) |
 | Ribbon fold support | [ribbon-fold-support.stl](stl/accessories/ribbon-fold-support.stl) | 1 | Checked with an ADT-Link ribbon (9 x 2 mm) |
-| Keyboard holder, outside the left side | [keyboard-holder.stl](stl/accessories/keyboard-holder.stl) | 1 | Checked with an MK01 keyboard (139 x 77 x 15 mm). It stands with the receiver end down, so the charging port and the power switch stay on top |
+| Keyboard holder, outside the left side | [keyboard-holder.stl](stl/accessories/keyboard-holder.stl) | 1 | Checked with an MK01 keyboard (139 x 77 x 15 mm). It stands with the receiver end down, so the charging port and the power switch stay on top. Printed and tested |
 | LED strip holder, under the middle of the top | [led-strip-holder.stl](stl/accessories/led-strip-holder.stl) | 1 | For a 10 mm WS2812B strip, 6 LEDs. Stick the strip under it, LEDs down; the input end is the one opposite the engraved arrow, on the right (front view). Its pins press into the top honeycomb |
 
 Option: [ribbon-clip-flat.stl](stl/accessories/ribbon-clip-flat.stl), for a ribbon running horizontally.
