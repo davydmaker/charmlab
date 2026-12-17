@@ -30,7 +30,7 @@ class Thresholds:
 @dataclass(frozen=True)
 class Display:
     spi_device: str = "/dev/spidev2.0"
-    spi_hz: int = 40_000_000
+    spi_hz: int = 20_000_000
     gpio_chip: str = "gpiochip4"
     dc_line: int = 28
     reset_line: int = 29

@@ -1,0 +1,11 @@
+# Receiver of the rescue keyboard: plugging it opens a login on the round display (charmlab-console.service).
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="<vendor>", ATTR{idProduct}=="<product>", SYMLINK+="rescuekeyboard", TAG+="systemd", ENV{SYSTEMD_WANTS}+="charmlab-console.service"
+# Every other USB keyboard, mouse or similar device (class 03) is turned off: even without a login, a keyboard can restart the node.
+ACTION!="add", GOTO="rescue_hid_end"
+SUBSYSTEM!="usb", GOTO="rescue_hid_end"
+ENV{DEVTYPE}!="usb_interface", GOTO="rescue_hid_end"
+ATTRS{idVendor}=="<vendor>", ATTRS{idProduct}=="<product>", GOTO="rescue_hid_end"
+ATTR{bInterfaceClass}=="03", ATTR{authorized}="0"
+LABEL="rescue_hid_end"
+# The display service reads the screen of this terminal only, and cannot write to it.
+SUBSYSTEM=="vc", KERNEL=="vcsa8|vcsu8", GROUP="charmlab", MODE="0640"

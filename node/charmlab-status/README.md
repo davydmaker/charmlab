@@ -36,9 +36,10 @@ Options before the command: `--config <dir>` (default `/etc/charmlab`) and `--st
 
 ## Rescue actions
 
-`charmlab-rescue`, installed with the service, is a fixed list of repairs for a node that lost its network. It does not need the SSD, Docker or the network, so it works from a monitor and keyboard or through the [rescue dongle](../../docs/recovery.md#rescue-dongle).
+`charmlab-rescue`, installed with the service, is a fixed list of repairs for a node that lost its network. It does not need the SSD, Docker or the network, so it works from a monitor and keyboard, from a [keyboard and the round display](../../docs/recovery.md#rescue-keyboard-and-round-display) or through the [rescue dongle](../../docs/recovery.md#rescue-dongle).
 
 ```bash
+charmlab-rescue menu
 charmlab-rescue list
 charmlab-rescue run status
 sudo charmlab-rescue run network-restart
@@ -56,7 +57,7 @@ sudo charmlab-rescue run network-restart
 | `logs` | Last 30 errors since the boot |
 | `reboot`, `poweroff` | After 3 seconds, so the answer still arrives |
 
-`--json` before the command prints one JSON line. All actions but `status` need root.
+`menu` offers the actions in a list, sized for the round display. `--json` before the command prints one JSON line. All actions but `status` need root.
 
 ## Files on the node
 

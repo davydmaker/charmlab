@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     render = sub.add_parser("render", help="draw the display into a PNG file")
     render.add_argument("output", type=Path)
     render.add_argument("--sample", choices=["ok", "starting", "problems"], help="use sample values instead of reading the node")
+    sub.add_parser("test-display", help="show colors and speeds on the round display, with the service stopped")
     args = p.parse_args(argv)
 
     if args.command == "render" and args.sample:
@@ -41,16 +42,24 @@ def main(argv: list[str] | None = None) -> int:
     config = load(args.config, args.state)
     from .service import SCHEDULE, Service
 
+    if args.command == "test-display":
+        from .display import Gc9a01, test_panel
+
+        d = config.display
+        test_panel(Gc9a01(d.spi_device, d.spi_hz, d.gpio_chip, d.dc_line, d.reset_line, d.backlight_line))
+        return 0
+
     if args.command == "run":
         logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(name)s: %(message)s")
         display = None
         if not args.no_display:
+            from .console import Console
             from .display import DisplayLoop, Gc9a01
 
             d = config.display
             try:
                 panel = Gc9a01(d.spi_device, d.spi_hz, d.gpio_chip, d.dc_line, d.reset_line, d.backlight_line)
-                display = DisplayLoop(panel, d.backlight_off, d.backlight_on)
+                display = DisplayLoop(panel, d.backlight_off, d.backlight_on, Console())
             except Exception:
                 logging.exception("display not available, running without it")
         service = Service(config, display)

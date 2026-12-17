@@ -1,6 +1,7 @@
 from datetime import datetime, time
 
 from charmlab_status.display import SIZE, Screen, backlight_wanted, render, rgb565
+from charmlab_status.display import test_panel as run_panel_test
 
 
 def test_render_variants():
@@ -37,3 +38,31 @@ def test_backlight_hours():
     assert not backlight_wanted(datetime(2026, 1, 1, 3, 0), off, on, False)
     assert backlight_wanted(datetime(2026, 1, 1, 3, 0), off, on, True)
     assert not backlight_wanted(datetime(2026, 1, 1, 13, 0), time(13, 0), time(14, 0), False)
+
+
+def test_panel_test_goes_through_colors_and_speeds(monkeypatch):
+    class Panel:
+        class spi:
+            max_speed_hz = 0
+
+        inits: list[int] = []
+        shown: list[tuple[int, bytes]] = []
+
+        def _init(self):
+            self.inits.append(self.spi.max_speed_hz)
+
+        def show(self, frame):
+            self.shown.append((self.spi.max_speed_hz, frame[:2]))
+
+        def backlight(self, on):
+            self.lit = on
+
+    clock = [0.0]
+    monkeypatch.setattr("charmlab_status.display.time.monotonic", lambda: clock[0])
+    monkeypatch.setattr("charmlab_status.display.time.sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    panel, said = Panel(), []
+    run_panel_test(panel, said.append, seconds=5)
+    assert panel.lit and len(said) == 7
+    assert max(panel.inits) == 2_000_000  # the start-up commands never go fast
+    assert [c for _, c in panel.shown[:3]] == [b"\xc8\x00", b"\x04\xa0", b"\x00\x19"]  # red, green, blue
+    assert [hz for hz, _ in panel.shown[-5:]] == [5_000_000, 10_000_000, 20_000_000, 30_000_000, 40_000_000]

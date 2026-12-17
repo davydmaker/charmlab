@@ -302,7 +302,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("list", help="the actions")
     run = sub.add_parser("run", help="run one action")
     run.add_argument("action", choices=list(ACTIONS))
+    run.add_argument("--network", help="name of the network for wifi-join; the password is always asked for")
+    sub.add_parser("menu", help="the same actions as a menu, for the round display")
     args = parser.parse_args(argv)
+
+    if args.command == "menu":
+        from .menu import main as menu
+
+        return menu()
 
     if args.command == "list":
         if args.json:
@@ -321,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         result = Result(False, ["The SSD is off, so this action is not available"])
     elif action.id == "wifi-join":
         # asked for, never taken from the command line, where other users and the log would see it
-        result = wifi_join(input("Network name: ").strip(), getpass.getpass("Password (empty for an open network): "))
+        result = wifi_join(args.network or input("Network name: ").strip(), getpass.getpass("Password (empty for an open network): "))
     else:
         result = action.run()
 

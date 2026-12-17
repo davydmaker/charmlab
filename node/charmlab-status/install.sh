@@ -10,11 +10,12 @@ fi
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly here repo="$here/../.." app=/opt/charmlab-status config=/etc/charmlab state=/var/lib/charmlab env=/boot/armbianEnv.txt
+readonly io=/proc/device-tree/syscon@ff770000/io-domains
 export DEBIAN_FRONTEND=noninteractive
 
 echo "==> packages"
 apt-get update -qq
-apt-get install -y -qq python3-venv python3-pil python3-numpy python3-spidev python3-libgpiod fonts-dejavu-core >/dev/null
+apt-get install -y -qq python3-venv python3-pil python3-numpy python3-spidev python3-libgpiod fonts-dejavu-core device-tree-compiler >/dev/null
 
 echo "==> user and directories"
 id charmlab &>/dev/null || useradd --system --user-group --home "$app" --shell /usr/sbin/nologin charmlab
@@ -58,6 +59,19 @@ if [[ -f $env && ! -e /dev/spidev2.0 ]]; then
   reboot_needed=1
 fi
 
+# the kernel sets the voltage of one group of pins wrong, and the display gets no signal (see the overlay)
+if [[ -f $env ]] && grep -qz '^radxa,rockpi4$' /proc/device-tree/compatible && ! cmp -s "$io/audio-supply" "$io/bt656-supply"; then
+  echo "==> pin voltage"
+  install -d /boot/overlay-user
+  dtc -@ -q -I dts -O dtb -o /boot/overlay-user/charmlab-io-voltage.dtbo "$repo/deploy/overlays/charmlab-io-voltage.dts"
+  if grep -q '^user_overlays=' "$env"; then
+    grep -Eq '^user_overlays=(.* )?charmlab-io-voltage( |$)' "$env" || sed -i 's/^user_overlays=.*/& charmlab-io-voltage/' "$env"
+  else
+    echo "user_overlays=charmlab-io-voltage" >>"$env"
+  fi
+  reboot_needed=1
+fi
+
 echo "==> systemd unit"
 install -m 0644 "$repo/deploy/systemd/charmlab-status.service" /etc/systemd/system/
 systemctl daemon-reload
@@ -66,4 +80,4 @@ systemctl restart charmlab-status
 sleep 3
 systemctl is-active charmlab-status
 
-[[ -z $reboot_needed ]] || echo "==> done; reboot to turn on the display bus: sudo reboot"
+[[ -z $reboot_needed ]] || echo "==> done; reboot to finish the display setup: sudo reboot"

@@ -20,7 +20,7 @@ backup_warning_hours = 26
 
 [display]
 spi_device = "/dev/spidev2.0"
-spi_hz = 40000000
+spi_hz = 20000000
 gpio_chip = "gpiochip4"
 dc_line = 28
 reset_line = 29

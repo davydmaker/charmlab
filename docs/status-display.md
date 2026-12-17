@@ -23,6 +23,25 @@ gpioinfo gpiochip4
 
 4. Lines 3, 28 and 29 of `gpiochip4` show as unused.
 
+Pin voltage: the kernel (checked on Linux 6.18) sets one group of pins of the ROCK Pi 4 to 1.8 V, while the board feeds it 3.0 V. The SPI signals get too weak and the display stays lit but black, even with the right wiring. `install.sh` turns on the overlay [deploy/overlays/charmlab-io-voltage.dts](../deploy/overlays/charmlab-io-voltage.dts), the [fix that Radxa sent to the kernel](https://patchwork.kernel.org/project/linux-rockchip/patch/20251027005220.22298-1-naoki@radxa.com/). It is not needed on a kernel that already has the fix, and the script checks that.
+
+## Testing the display
+
+```bash
+sudo systemctl stop charmlab-status
+sudo /opt/charmlab-status/venv/bin/charmlab-status test-display
+sudo systemctl start charmlab-status
+```
+
+| What you see | Cause |
+| --- | --- |
+| Red, green and blue, then every speed | The display works |
+| Nothing, no light | VCC, GND or BLK |
+| Light, but black | `ls /boot/overlay-user` without `charmlab-io-voltage.dtbo`, or the wires of SCL, SDA, CS, DC or RES |
+| Noise or stripes at the higher speeds | Lower `spi_hz` in `charmlab-status.toml`; long jumper wires need less |
+
+Between 23:00 and 07:00 the light is off, unless there is a red problem. Set `backlight_off` to the same time as `backlight_on` to keep it on.
+
 ## User and permissions
 
 ```bash

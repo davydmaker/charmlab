@@ -202,6 +202,37 @@ class Gc9a01:
             self.backlight_state = on
 
 
+def test_panel(panel: Gc9a01, say=print, seconds: int = 30) -> None:
+    """Solid colors at a low speed, to find a loose wire, and then one speed at a time, to choose `spi_hz`."""
+    from PIL import Image, ImageDraw
+
+    def show(hz: int, color: tuple[int, int, int], text: str) -> None:
+        panel.spi.max_speed_hz = min(hz, 2_000_000)
+        panel._init()  # every time, so a wire that makes contact later also works
+        panel.spi.max_speed_hz = hz
+        img = Image.new("RGB", (SIZE, SIZE), color)
+        d = ImageDraw.Draw(img)
+        for n, line in enumerate(text.split("\n")):
+            d.text((SIZE / 2 - d.textlength(line, font=_font(40, True)) / 2, 75 + 48 * n), line, font=_font(40, True), fill=(255, 255, 255))
+        panel.show(rgb565(img))
+
+    panel.backlight(True)
+    colors = (("red", (200, 0, 0)), ("green", (0, 150, 0)), ("blue", (0, 0, 200)))
+    say(f"The display changes between red, green and blue for {seconds} s. If it stays black, press each wire: SCL, SDA, CS, DC, RES.")
+    end = time.monotonic() + seconds
+    n = 0
+    while time.monotonic() < end:
+        name, color = colors[n % 3]
+        show(2_000_000, color, name)
+        time.sleep(1.5)
+        n += 1
+    say("Now the speeds. Use at most half of the highest one that looks clean as spi_hz.")
+    for mhz in (5, 10, 20, 30, 40):
+        say(f"  {mhz} MHz")
+        show(mhz * 1_000_000, (40, 40, 40), f"{mhz}\nMHz")
+        time.sleep(3)
+
+
 def backlight_wanted(now: datetime, off: dtime, on: dtime, red: bool) -> bool:
     """Off in the quiet hours, unless a red problem is showing."""
     if red:
@@ -214,8 +245,9 @@ def backlight_wanted(now: datetime, off: dtime, on: dtime, red: bool) -> bool:
 class DisplayLoop:
     """Redraws when the screen changes and blinks the outer ring between two prepared frames."""
 
-    def __init__(self, panel: Gc9a01, off: dtime, on: dtime):
+    def __init__(self, panel: Gc9a01, off: dtime, on: dtime, console=None):
         self.panel = panel
+        self.console = console  # rescue terminal, shown instead of the panel while it is the active one
         self.off, self.on = off, on
         self.screen = Screen()
         self.lock = threading.Lock()
@@ -227,6 +259,20 @@ class DisplayLoop:
             self.screen = screen
         self.changed.set()
 
+    def _show_console(self) -> None:
+        """Until the rescue terminal is left. The light stays on, whatever the hour."""
+        from .console import draw
+
+        last = None
+        while self.console.active():
+            grid = self.console.grid()
+            blink = time.monotonic() % 1 < 0.6
+            if grid and (grid, blink) != last:
+                self.panel.show(rgb565(draw(grid, blink)))
+                last = (grid, blink)
+            self.panel.backlight(True)
+            time.sleep(0.06)
+
     def _run(self) -> None:
         frames: tuple[bytes, bytes] | None = None
         key = None
@@ -234,6 +280,9 @@ class DisplayLoop:
         last_toggle = 0.0
         while True:
             try:
+                if self.console and self.console.active():
+                    self._show_console()
+                    key = None
                 with self.lock:
                     s = self.screen
                 index = int(time.time() // CYCLE_S)
@@ -250,7 +299,7 @@ class DisplayLoop:
                     last_toggle = now
                     self.panel.show(frames[0 if phase else 1])
                 self.panel.backlight(backlight_wanted(datetime.now(), self.off, self.on, s.red))
-                self.changed.wait(half or 1.0)
+                self.changed.wait(half or 0.5)
                 self.changed.clear()
             except Exception:  # keep the service alive if the panel misbehaves
                 log.exception("display error")

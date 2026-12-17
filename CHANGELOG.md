@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17
+
+### Added
+
+- Rescue on the round display: plugging a USB keyboard into the node opens a login, a menu with the rescue actions and a terminal; removing it brings the panel back ([recovery.md](docs/recovery.md#rescue-keyboard-and-round-display)).
+- USB keyboards and mice other than the rescue keyboard are blocked on the node, where Ctrl+Alt+Del restarted it without a login.
+- `charmlab-rescue menu`: the rescue actions in a list, also over SSH.
+- `charmlab-status test-display`: shows colors and speeds on the round display, to find a loose wire and choose the speed.
+
+### Changed
+
+- Round display: the default SPI speed is 20 MHz, with room for jumper wires.
+
+### Fixed
+
+- Round display lit but black on the ROCK Pi 4: the installer corrects the voltage of a group of pins that the kernel sets wrong, which left the SPI signals too weak. First test on real hardware: the display works.
+
 ## [0.12.0] - 2026-12-16
 
 ### Added
@@ -205,7 +222,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/davydmaker/charmlab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/davydmaker/charmlab/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/davydmaker/charmlab/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/davydmaker/charmlab/compare/v0.10.1...v0.10.2

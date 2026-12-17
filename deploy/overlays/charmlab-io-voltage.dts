@@ -1,0 +1,16 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * The kernel sets one group of pins of the ROCK Pi 4 to 1.8 V, but the board feeds it 3.0 V. The wrong setting weakens
+ * the other pins too, and the SPI clock no longer reaches the round display.
+ * Fix sent to the kernel by Radxa, not merged as of Linux 6.18:
+ * https://patchwork.kernel.org/project/linux-rockchip/patch/20251027005220.22298-1-naoki@radxa.com/
+ */
+/ {
+	compatible = "radxa,rockpi4";
+};
+
+&io_domains {
+	audio-supply = <&vcc_3v0>;
+};

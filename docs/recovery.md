@@ -20,6 +20,34 @@
 1. On another computer, `rkdeveloptool` and a USB-A to USB-A cable to the upper USB 3.0 port (OTG) of the board.
 2. Hold the Maskrom button, power on, release it, and write the Armbian image to the eMMC following Radxa's documentation for the ROCK 4B+.
 
+## Rescue keyboard and round display
+
+A small USB keyboard turns the round display into a login and a menu of repairs, with nothing else to connect. It needs the [round display](status-display.md) working.
+
+1. Plug the keyboard, or its receiver, into a USB 2.0 port of the node. The display changes from the panel to a login.
+2. Log in with `<user>` and its password. The menu opens by itself.
+3. Choose with the arrows and Enter; Esc goes back. Long texts scroll with the arrows or Page Up and Page Down.
+4. `Terminal` opens a shell of 26 columns by 11 lines. Type `menu` to come back.
+5. When done, choose `Log out` and remove the keyboard: the session ends and the panel returns. Removing it without logging out also ends the session.
+
+- The menu runs the same [rescue actions](../node/charmlab-status/README.md#rescue-actions) as the dongle. All but `Network status` ask for the password of `sudo`, and the riskier ones also ask for confirmation.
+- It uses no network, SSD or Docker. It does need the system running and `charmlab-status` active, since that service draws the display. With either of them down, use HDMI or the dongle.
+- The display stays lit while the keyboard is in, even in the hours when it is normally off.
+
+One-time setup on the node, after [installing charmlab-status](../node/charmlab-status/README.md):
+
+1. Plug the keyboard in and find its numbers in the ID column of `lsusb`, such as `1915:1025`.
+2. Install the udev rule, the login service and the menu:
+
+```bash
+sudo deploy/install-rescue-keyboard.sh <vendor>:<product>
+```
+
+- Every other USB keyboard or mouse is blocked as soon as it is plugged in, also with an HDMI monitor. Without this, any keyboard could restart the node with Ctrl+Alt+Del, with no login. Disks, serial adapters and the rescue dongle are not affected.
+- The block goes by the model numbers, which a device built for attacks can copy, and it acts a moment after the device connects. It stops mistakes and curious hands; the password is what protects the node. Never enable automatic login on this terminal.
+- To use another keyboard, run the script again with its numbers. Lost the keyboard: do it over SSH or the dongle. To remove the block, and with it the login on the round display, delete `/etc/udev/rules.d/99-rescue-keyboard.rules`, run `sudo udevadm control --reload` and plug the keyboard again.
+- A system started from the recovery microSD does not have this rule and accepts any keyboard.
+
 ## Rescue dongle
 
 An ESP32 USB dongle running [firmware/rescue-bridge](../firmware/rescue-bridge/). It is kept with the recovery microSD, outside the rack.
@@ -45,7 +73,7 @@ flowchart LR
 | --- | --- |
 | Ethernet, switch or router down | Yes |
 | `sshd` stopped or misconfigured, firewall blocking, Tailscale down | Yes |
-| Boot failure or frozen system | No: HDMI and keyboard, power cycle or recovery microSD |
+| Boot failure or frozen system | No: HDMI monitor and the [registered keyboard](#rescue-keyboard-and-round-display), power cycle or recovery microSD |
 
 Use:
 
