@@ -45,7 +45,7 @@ def test_draw_fits_the_circle():
 
 def test_selected_line_has_a_background():
     img = draw(parse(*screen(["", "", "Restart"], *MENU, (0, 0), {2: 0x30})))
-    assert img.getpixel((36, 100)) == (241, 196, 15)
+    assert img.getpixel((170, 100)) == (241, 196, 15)  # past the text, where no font draws
 
 
 def test_console_is_active_only_on_its_terminal(tmp_path):
