@@ -40,6 +40,7 @@ Served by `charmlab-status` on port 8080, LAN only (firewall). Read by the statu
 | `services[]` | list | Every service in `services.toml` with its last result |
 
 - No answer for 30 seconds: the panel shows `rock-01 not responding`, red with slow blink.
+- `503`, empty body: the checks of `charmlab-status` stopped for 3 minutes, such as with a disk that hangs. The panel treats it as no answer.
 
 ## GET /health
 
@@ -49,8 +50,9 @@ Served by `charmlab-status` on port 8080 and published only through the tunnel a
 | --- | --- |
 | Header `X-Charmlab-Token: <token>` correct | `200`, body `ok` |
 | Header missing or wrong | `404`, empty body |
+| Header correct, but the checks stopped for 3 minutes | `503`, empty body |
 
-- The answer only says that `charmlab-status` is alive and reachable from outside. Problems on the node are reported by `charmlab-status` itself.
+- The answer only says that `charmlab-status` is alive, with its checks running, and reachable from outside. Problems on the node are reported by `charmlab-status` itself.
 
 ## POST /alerts
 

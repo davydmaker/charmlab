@@ -222,6 +222,18 @@ class Reader:
         self.root = root
         self.cpu = CpuMeter(root)
         self.readings = Readings()
+        self.missed: set[str] = set()  # units that were running and failed one check
+
+    def running(self, unit: str, before: bool | None) -> bool:
+        """A unit that was running only counts as stopped in the second failed check, so a restart is not a problem."""
+        if unit_state(unit) == "active":
+            self.missed.discard(unit)
+            return True
+        if before and unit not in self.missed:
+            self.missed.add(unit)
+            return True
+        self.missed.discard(unit)
+        return False
 
     def every_5s(self) -> None:
         r, c = self.readings, self.config
@@ -240,9 +252,9 @@ class Reader:
         r = self.readings
         if system_state() == "stopping":
             return  # services going down with the node are not problems
-        r.docker_active = unit_state("docker") == "active"
+        r.docker_active = self.running("docker", r.docker_active)
         r.tunnel_enabled = unit_state("cloudflared", "is-enabled") == "enabled"
-        r.tunnel_active = unit_state("cloudflared") == "active" if r.tunnel_enabled else None
+        r.tunnel_active = self.running("cloudflared", r.tunnel_active) if r.tunnel_enabled else None
         times = [t for t in (ping("1.1.1.1"), ping("8.8.8.8")) if t is not None]
         r.internet_ok = bool(times)
         r.latency_ms = min(times) if times else None

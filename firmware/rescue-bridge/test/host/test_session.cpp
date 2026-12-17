@@ -19,7 +19,7 @@ struct Node {
   enum { Login, Password, Shell, Sudo, Ssid, WifiPass, Nested, Dead } at = Login;
   std::string out, line, sent, action, ssid;
   std::string promptText = "Password: ", secret = "right horse:$";
-  bool sudoer = true, echo = true;
+  bool sudoer = true, echo = true, stuckSetup = false;
   int wrongSudo = 0;
 
   void prompt() {
@@ -44,6 +44,7 @@ struct Node {
         else out += "\r\nLogin incorrect\r\n", at = Login;
         return prompt();
       case Shell: {
+        if (l.find("036R") != std::string::npos && stuckSetup) return;
         if (l.find("036R") != std::string::npos) return echo = false, done("R");
         if (l == " exit") return at = Login, echo = true, prompt();
         if (l.find("; bash;") != std::string::npos) return at = Nested, prompt();
@@ -76,6 +77,7 @@ struct Node {
       } else if (c == '\x03') {
         line.clear();
         if (at == Sudo) out += "\r\n", done("1");
+        else if (at == Password) at = Login, prompt();
         else if (at == Shell || at == Nested) prompt();
       } else if (c == '\x04') {
         if (at == Nested) out += "exit\r\n", done("T");
@@ -91,12 +93,13 @@ struct Rig {
   Node node;
   NodeSession s{[this](const std::string& x) { node.receive(x); }};
   uint32_t now = 0xFFFFF000u;  // the clock wraps during the tests
+  size_t chunk = 5;
   void go(uint32_t ms) {
     for (uint32_t t = 0; t < ms; t += 20) {
       now += 20;
       // a few bytes at a time, as the serial port delivers them
       for (size_t i = 0; i < 7 && !node.out.empty(); i++) {
-        const std::string part = node.out.substr(0, 5);
+        const std::string part = node.out.substr(0, chunk);
         node.out.erase(0, part.size());
         s.feed(part.data(), part.size(), now);
       }
@@ -150,6 +153,18 @@ static void testOpenShellIsClosedBeforeTheLogin() {
   CHECK(r.login());
 }
 
+static void testNoShellIsLeftOpen() {
+  Rig r;  // the shell opened, but did not answer in time
+  r.node.stuckSetup = true;
+  CHECK(!r.login() && r.s.error().find("does not answer") != std::string::npos);
+  CHECK(r.node.at == Node::Login);
+  Rig b;  // a second login that is refused before it reaches the node
+  CHECK(b.login());
+  CHECK(!b.s.login("user", "", b.now));
+  b.go(1500);
+  CHECK(b.node.at == Node::Login);
+}
+
 static void testActions() {
   Rig r;
   CHECK(r.login());
@@ -182,6 +197,56 @@ static void testTerminal() {
   r.s.closeTerminal(r.now);
   r.go(1000);
   CHECK(r.s.state() == State::Ready && r.run("status").find("true") != std::string::npos);
+}
+
+static void testTerminalEndsWithOneByteAtATime() {
+  Rig r;
+  CHECK(r.login() && r.s.openTerminal(r.now));
+  r.go(500);
+  r.chunk = 1;
+  r.s.closeTerminal(r.now);
+  r.go(1500);
+  CHECK(r.s.state() == State::Ready && r.s.takeTerminal().find('\x1e') == std::string::npos);
+}
+
+static void testConsoleLeftWithoutExit() {
+  Rig r;  // a shell inside a shell, with a line half typed
+  r.node.at = Node::Nested;
+  r.node.receive("rm -rf x");
+  r.node.sent.clear();
+  r.s.hangup(r.now);
+  CHECK(!r.s.quiet());
+  r.go(8000);
+  CHECK(r.node.at == Node::Login && r.s.quiet() && r.s.state() == State::Out);
+  CHECK(r.node.sent.find('\r') == std::string::npos);
+  CHECK(r.login());
+
+  Rig p;  // in the middle of the login
+  p.node.at = Node::Password;
+  p.s.hangup(p.now);
+  p.go(6000);
+  CHECK(p.node.at == Node::Login && p.s.quiet());
+
+  for (const char* end : {"rock-01 login: ", "\x1b[0mrock-01 login: us"}) {  // left after exit: nothing to close
+    Rig l;
+    const std::string seen = std::string("bye\r\n") + end;
+    l.s.watch(seen.data(), seen.size());
+    l.s.hangup(l.now);
+    CHECK(l.s.quiet() && l.node.sent.empty());
+  }
+  for (const char* end : {"Last login: Tue Dec 15", "user@rock-01:~$ grep login: x", "user@rock-01:~$ login: x"}) {  // not the prompt
+    Rig g;
+    const std::string seen = std::string("\r\n") + end;
+    g.s.watch(seen.data(), seen.size());
+    g.s.hangup(g.now);
+    CHECK(!g.s.quiet());
+  }
+
+  Rig d;  // a node that does not answer does not hold the next connection for long
+  d.node.at = Node::Dead;
+  d.s.hangup(d.now);
+  d.go(16000);
+  CHECK(d.s.quiet() && d.s.state() == State::Out);
 }
 
 static void testLogout() {
@@ -218,9 +283,12 @@ int main() {
   testLogin();
   testInputThatCouldTypeCommandsIsRefused();
   testOpenShellIsClosedBeforeTheLogin();
+  testNoShellIsLeftOpen();
   testActions();
   testUserWithoutSudo();
   testTerminal();
+  testTerminalEndsWithOneByteAtATime();
+  testConsoleLeftWithoutExit();
   testLogout();
   testCommandThatHangs();
   testText();

@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         service = Service(config, display)
         from .server import serve
 
-        serve(config.listen, config.port, service.snapshot, config.health_token)
+        serve(config.listen, config.port, service.snapshot, config.health_token, service.alive)
         service.run()
         return 0
 

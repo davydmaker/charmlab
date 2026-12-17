@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-17
+
+### Changed
+
+- Rescue dongle: leaving port 23 without typing `exit`, or losing the connection, logs out of the node. The next connection always starts at the login prompt.
+- `charmlab-status` answers 503 when its checks stop for 3 minutes, such as with a disk that hangs, so the panel and the outside watch report it instead of showing the last good state.
+- Docker and the tunnel only count as stopped in the second failed check in a row, so restarting them does not send an alert.
+- Backup: keeps the restic cache between runs and removes stale locks.
+- The Tailscale and cloudflared installers refuse a repository key file with any key besides the expected one.
+- CI checks every shell script with shellcheck, and fails when there is no firmware to build.
+
+### Fixed
+
+- Rescue dongle: a login that failed half way could leave a shell open on the serial port, reachable without a password through port 23.
+- Rescue dongle: a connection to port 23 that broke at the wrong moment could crash it.
+- Rescue dongle: closing the terminal of the page sometimes ended the session.
+- Rescue dongle page: it no longer gets stuck on "Working" when the session ends, forgets the saved login because the node was still starting, or stays silent when the actions do not load.
+- Status panel: a short press always shows another problem; it could stay on the same one.
+- `charmlab-status` keeps running and sending alerts when the disk is full or read-only.
+
 ## [0.13.0] - 2026-12-17
 
 ### Added
@@ -222,7 +242,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/davydmaker/charmlab/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/davydmaker/charmlab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/davydmaker/charmlab/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/davydmaker/charmlab/compare/v0.10.2...v0.11.0

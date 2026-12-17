@@ -73,3 +73,16 @@ def test_network_without_any_link(tmp_path):
     (tmp_path / "sys/class/net/docker0").mkdir(parents=True)
     interface(tmp_path, "end0", state="down")
     assert readings.network(tmp_path) == (None, None)
+
+
+def test_a_restarting_unit_is_not_a_problem(config, monkeypatch):
+    state = {"docker": "active"}
+    monkeypatch.setattr(readings, "unit_state", lambda unit, query="is-active": state[unit])
+    r = readings.Reader(config)
+    seen: bool | None = None
+    for now, expected in (("active", True), ("activating", True), ("active", True), ("unknown", True), ("inactive", False), ("inactive", False), ("active", True)):
+        state["docker"] = now
+        seen = r.running("docker", seen)
+        assert seen is expected, now
+    state["docker"] = "inactive"
+    assert readings.Reader(config).running("docker", None) is False

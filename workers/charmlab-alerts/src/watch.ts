@@ -40,7 +40,7 @@ export async function check(monitor: Monitor, healthToken: string | undefined, f
 
 function hint(monitor: Monitor, status: number): TextKey {
   if (!monitor.node) return "hint_site";
-  if (status === 502) return "hint_service";
+  if (status === 502 || status === 503) return "hint_service";
   return status >= 200 && status < 500 ? "hint_token" : "hint_offline";
 }
 

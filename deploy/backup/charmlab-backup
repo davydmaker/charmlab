@@ -31,6 +31,9 @@ for hook in "$stacks_dir"/*/backup-hook; do
   "$hook"
 done
 
+# a backup cut by a power loss leaves a lock behind; only stale ones are removed
+restic unlock
+
 log "restic backup"
 restic backup --one-file-system --exclude-caches --tag daily "${paths[@]}"
 

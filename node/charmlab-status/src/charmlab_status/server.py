@@ -12,10 +12,11 @@ from typing import Callable
 log = logging.getLogger(__name__)
 
 
-def make_handler(status: Callable[[], dict], health_token: str) -> type[BaseHTTPRequestHandler]:
+def make_handler(status: Callable[[], dict], health_token: str, alive: Callable[[], bool] = lambda: True) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "charmlab-status"
         sys_version = ""
+        timeout = 10  # a client that went away without closing does not hold a thread
 
         def _send(self, code: int, body: bytes = b"", kind: str = "text/plain; charset=utf-8") -> None:
             self.send_response(code)
@@ -29,11 +30,11 @@ def make_handler(status: Callable[[], dict], health_token: str) -> type[BaseHTTP
         def do_GET(self) -> None:  # noqa: N802 (http.server naming)
             path = self.path.split("?", 1)[0]
             if path == "/status":
-                self._send(200, json.dumps(status(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
+                self._send(503) if not alive() else self._send(200, json.dumps(status(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
             elif path == "/health":
                 given = self.headers.get("X-Charmlab-Token", "")
                 ok = bool(health_token) and hmac.compare_digest(given.encode(), health_token.encode())
-                self._send(200, b"ok") if ok else self._send(404)
+                self._send(404) if not ok else self._send(200, b"ok") if alive() else self._send(503)
             else:
                 self._send(404)
 
@@ -45,8 +46,8 @@ def make_handler(status: Callable[[], dict], health_token: str) -> type[BaseHTTP
     return Handler
 
 
-def serve(listen: str, port: int, status: Callable[[], dict], health_token: str) -> ThreadingHTTPServer:
-    httpd = ThreadingHTTPServer((listen, port), make_handler(status, health_token))
+def serve(listen: str, port: int, status: Callable[[], dict], health_token: str, alive: Callable[[], bool]) -> ThreadingHTTPServer:
+    httpd = ThreadingHTTPServer((listen, port), make_handler(status, health_token, alive))
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, name="http", daemon=True).start()
     log.info("HTTP on %s:%s", listen, port)

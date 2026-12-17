@@ -116,7 +116,9 @@ async function real(path, body) {
     if (s.state !== "ready") token = "";
     return { ok: s.state === "ready", error: s.error, key: s.key };
   }
-  return path === "run" ? (await settle()).result : first;
+  if (path !== "run") return first;
+  const s = await settle();
+  return s.result ?? { ok: false, lines: [s.error ?? "The session ended. Log in again"] };
 }
 const api = window.mockApi ?? real;
 const store = { get: () => { try { return localStorage.getItem("rescue-key"); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem("rescue-key", v) : localStorage.removeItem("rescue-key"); } catch {} } };
@@ -171,8 +173,12 @@ async function status() {
   $("refresh").textContent = "Check again"; $("refresh").className = "link";
 }
 
+function refused(why) { $("error").textContent = why; $("error").hidden = false; }
+
 async function enter() {
-  actions = await api("actions");
+  const list = await api("actions").catch(() => ({}));
+  if (!Array.isArray(list)) return refused(list.lines?.[0] ?? "The dongle did not answer. Stay close to it and try again.");
+  actions = list;
   for (const [group, ids] of Object.entries(GROUPS))
     $(group).replaceChildren(...ids.map((id) => actions.find((a) => a.id === id)).filter(Boolean).map((a) =>
       el("button", { disabled: !a.available, onclick: () => run(a) }, el("b", { textContent: a.label }), el("small", { textContent: HINTS[a.id] ?? "" }))));
@@ -187,7 +193,7 @@ $("form").onsubmit = async (e) => {
   const r = await api("login", { user: $("user").value.trim(), password: $("password").value, remember: $("remember").checked ? 1 : 0 })
     .catch(() => ({ error: "The dongle did not answer. Stay close to it and try again." }));
   $("enter").disabled = false; $("enter").className = "main"; $("password").value = "";
-  if (!r.ok) { $("error").textContent = r.error; $("error").hidden = false; return; }
+  if (!r.ok) return refused(r.error);
   if (r.key) store.set(r.key);
   enter();
 };
@@ -229,6 +235,11 @@ $("clear").onclick = () => ($("screen").textContent = "");
 $("only").onclick = () => ask("Use only the terminal app", [el("p", { textContent: "This page stops until the dongle is plugged in again. Continue?" })],
   [closer("Cancel"), el("button", { type: "button", className: "main", textContent: "Turn the page off", onclick: async () => { await api("terminal-only", {}); $("box").close(); show("gone"); } })]);
 
-(async () => { const key = store.get(); if (!key) return; const r = await api("resume", { key }).catch(() => ({})); r.ok ? enter() : store.set(null); })();
+(async () => { const key = store.get(); if (!key) return; const r = await api("resume", { key }).catch(() => ({}));
+  if (r.ok) return enter();
+  // a node that is still starting is no reason to forget the key
+  if (/password/.test(r.error)) store.set(null);
+  else refused(r.error ?? "The dongle did not answer. Stay close to it and try again.");
+})();
 }
 </script></body></html>

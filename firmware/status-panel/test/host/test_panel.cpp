@@ -62,6 +62,19 @@ static void testLedBlink() {
   CHECK(p.led(2000) == rgb(Color::Green) && p.led(2600) == rgb(Color::Green));
 }
 
+static void testButtonAlwaysChangesThePage() {
+  for (uint32_t at : {500u, 3500u, 6500u, 9500u}) {  // in any page that the time has reached
+    Panel p(Lang::En);
+    p.onStatus(parse(kProblems), 0);
+    const std::string before = p.screen(at).headline;
+    p.onButton(true, at);
+    p.onButton(true, at + 40);
+    p.onButton(false, at + 100);
+    p.onButton(false, at + 140);
+    CHECK(p.screen(at + 150).headline != before);
+  }
+}
+
 static void testPagesAndButton() {
   Panel p(Lang::En);
   p.onStatus(parse(kProblems), 0);
@@ -142,6 +155,7 @@ static void testOffline() {
 int main() {
   testParse();
   testLedBlink();
+  testButtonAlwaysChangesThePage();
   testPagesAndButton();
   testAcknowledge();
   testScreenToggle();

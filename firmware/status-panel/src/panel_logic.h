@@ -169,7 +169,7 @@ class Panel {
     } else if (held >= t_.ackHoldMs) {
       acknowledge();
     } else {
-      page_++;
+      page_ += (now - pageStart_) / t_.pageMs + 1;  // from the page that the time has reached
       pageStart_ = now;
     }
   }

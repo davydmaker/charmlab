@@ -17,7 +17,9 @@ url=https://pkgs.tailscale.com/stable/debian
 key="$(mktemp)"
 trap 'rm -f "$key"' EXIT
 curl -fsSL "$url/$codename.noarmor.gpg" -o "$key"
-gpg --show-keys --with-colons "$key" 2>/dev/null | grep -q "^fpr:.*:$fingerprint:" || { echo "unexpected repository key" >&2; exit 1; }
+# the only primary key in the file, since apt trusts every one of them
+[[ "$(gpg --show-keys --with-colons "$key" 2>/dev/null | awk -F: '$1 == "pub" { next_is = 1 } $1 == "fpr" && next_is { print $10; next_is = 0 }')" == "$fingerprint" ]] ||
+  { echo "unexpected repository key" >&2; exit 1; }
 install -m 0644 "$key" "$keyring"
 echo "deb [signed-by=$keyring] $url $codename main" >/etc/apt/sources.list.d/tailscale.list
 apt-get update -qq

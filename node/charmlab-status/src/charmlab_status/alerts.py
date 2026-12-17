@@ -127,10 +127,13 @@ class AlertManager:
     def _save(self, file: Path | None, data: list | dict) -> None:
         if not file:
             return
-        file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data))
-        tmp.replace(file)
+        try:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = file.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data))
+            tmp.replace(file)
+        except OSError as e:  # a full or read-only disk is when the alert matters most
+            log.warning("%s not saved: %s", file.name, e)
 
     def _clock(self, ts: float) -> str:
         return datetime.fromtimestamp(ts).strftime("%H:%M")

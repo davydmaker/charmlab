@@ -77,6 +77,19 @@ jobs:
       - name: Audit dependencies
         run: pip-audit -r requirements-dev.txt --require-hashes --disable-pip
 
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Shellcheck
+        run: git grep -lE '^(#!/(usr/)?bin/(env )?(ba)?sh|# shellcheck shell=)' | xargs shellcheck
+
   firmware:
     name: firmware (${{ matrix.project }})
     runs-on: ubuntu-latest
@@ -103,6 +116,8 @@ jobs:
         working-directory: firmware/${{ matrix.project }}
         run: |
           cp include/secrets.example.h include/secrets.h
-          pio project config --json-output | python -c 'import json, sys; print("\n".join(s[4:] for s, o in json.load(sys.stdin) if s.startswith("env:") and dict(o).get("custom_ci_skip") != "yes"))' | while read -r env; do
+          envs="$(pio project config --json-output | python -c 'import json, sys; print("\n".join(s[4:] for s, o in json.load(sys.stdin) if s.startswith("env:") and dict(o).get("custom_ci_skip") != "yes"))')"
+          test -n "$envs"
+          for env in $envs; do
             pio run -e "$env"
           done

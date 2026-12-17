@@ -7,5 +7,8 @@ RequiresMountsFor=/srv
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/charmlab-backup
+# without it restic downloads its index from R2 every day
+CacheDirectory=restic
+Environment=RESTIC_CACHE_DIR=%C/restic
 Nice=10
 IOSchedulingClass=idle

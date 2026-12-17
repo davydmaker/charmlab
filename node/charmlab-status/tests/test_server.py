@@ -38,3 +38,13 @@ def test_health_token(url):
 def test_other_paths(url):
     assert get(url + "/")[0] == 404
     assert get(url + "/status/x")[0] == 404
+
+
+def test_checks_that_stopped_are_not_reported_as_good():
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(lambda: {}, "secret-token", lambda: False))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    assert get(url + "/status")[0] == 503
+    assert get(url + "/health", {"X-Charmlab-Token": "secret-token"})[0] == 503
+    assert get(url + "/health")[0] == 404
+    httpd.shutdown()

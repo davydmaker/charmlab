@@ -61,6 +61,7 @@ In the chat, what is still red or yellow is still open. Times follow the time zo
 - Each problem alerts once when it starts and once when it ends (`resolved`), with its duration. A problem that persists alerts again every 6 hours.
 - Without internet, `charmlab-status` queues the alerts. When the connection is back, problems still going on are sent as usual, and those that started and ended in the meantime go out as one summary.
 - After the node turns on, `charmlab-status` shows `Starting` until the SSD, Docker and the tunnel are up and the clock is right, for up to 3 minutes. Only then something that is not running is a problem.
+- Docker and the tunnel count as stopped in the second failed check in a row, 30 seconds apart, so restarting them is not a problem.
 - Open problems survive a restart of the node: they are not sent again, and their end is still sent.
 - Services marked `exposed = true` are shown on the panel but only the outside watch alerts for them.
 - Panel texts and alert messages come from a translation table. English is the default; `language = "pt-BR"` in the `charmlab-status` configuration and `kLang` in the panel firmware select Brazilian Portuguese.
@@ -90,7 +91,7 @@ The alert about the node says what the answer means:
 | Answer | Meaning |
 | --- | --- |
 | None, or HTTP 530 | The node is off, frozen or without internet |
-| HTTP 502 | The node is online, but `charmlab-status` does not answer |
+| HTTP 502 or 503 | The node is online, but `charmlab-status` does not answer or its checks stopped |
 | HTTP 404 | The health token or the path of the tunnel is wrong |
 
 Setup: [workers/charmlab-alerts](../workers/charmlab-alerts/README.md#outside-watch). If Cloudflare itself is down, no alert goes out.

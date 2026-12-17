@@ -81,7 +81,7 @@ Use:
 2. Join the `rock-rescue` Wi-Fi network from a phone or a computer. It has no internet while connected.
 3. The page opens by itself; if not, go to `http://192.168.4.1`. Log in with `<user>` and its password, and use the buttons: network status, restart network, join another Wi-Fi network, restart SSH, open the firewall for 10 minutes, latest errors, reboot and power off.
    For the full console, from a computer: `nc -v 192.168.4.1 23`, press Enter and log in.
-4. When done: Log out on the page, or `exit` and Ctrl+C in `nc`. Rejoin the home network and unplug the dongle. The SSD and Docker come back by themselves, without a reboot.
+4. When done: Log out on the page, or `exit` and Ctrl+C in `nc`. A connection that drops ends the session and stops what was running in it. Rejoin the home network and unplug the dongle. The SSD and Docker come back by themselves, without a reboot.
 
 - On macOS, the terminal app needs the Local Network permission (System Settings, Privacy & Security, Local Network).
 - Use `nc`, not `telnet`: `telnet` sends negotiation bytes that end up in the login prompt.

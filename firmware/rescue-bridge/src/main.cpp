@@ -30,6 +30,8 @@ constexpr uint16_t kStationInactiveSeconds = 60;
 constexpr size_t kChunkSize = 512;
 // The page asks all the time while it is busy, and the user is logged out when it goes quiet.
 constexpr uint32_t kPageIdleMs = 15 * 60 * 1000;
+// A short Wi-Fi drop keeps the console; a station gone for longer closes it.
+constexpr uint32_t kConsoleGapMs = 30 * 1000;
 constexpr uint32_t kResumeGapMs = 1000;
 constexpr size_t kMaxKeys = 1024;
 
@@ -40,6 +42,7 @@ static_assert(sizeof(kApPassword) - 1 >= 8 && sizeof(kApPassword) - 1 <= 63,
 WiFiServer server(kTcpPort);
 WiFiClient client;
 uint8_t chunk[kChunkSize];
+bool consoleOpen = false;
 
 WebServer web(80);
 DNSServer dns;
@@ -58,16 +61,36 @@ volatile bool stationLeft = false;
 void acceptNewestClient() {
   if (!server.hasClient()) return;
   if (client) client.stop();
+  if (consoleOpen) node.hangup(millis());
   client = server.accept();
   client.setNoDelay(true);
+  consoleOpen = true;
 }
 
 bool consoleInUse() { return client && client.connected(); }
 
+// Whoever connects next finds the login prompt, also when the last one left without typing exit.
+void closeLeftConsole() {
+  static uint32_t checked = 0, present = 0;
+  const uint32_t now = millis();
+  if (!consoleOpen) {
+    present = now;
+    return;
+  }
+  if (now - checked >= 500) {
+    checked = now;
+    if (WiFi.softAPgetStationNum() > 0) present = now;
+  }
+  if (consoleInUse() && now - present < kConsoleGapMs) return;
+  client.stop();
+  consoleOpen = false;
+  node.hangup(now);
+}
+
 void forwardTcpToSerial() {
   while (client.available() > 0) {
-    const size_t count = client.read(chunk, kChunkSize);
-    if (count == 0) return;
+    const int count = client.read(chunk, kChunkSize);  // negative when the connection broke
+    if (count <= 0) return;
     Serial.write(chunk, count);
   }
 }
@@ -173,7 +196,7 @@ void onResume() {
 
 void onPoll() {
   if (!loggedIn()) return;
-  static const char* const names[] = {"out", "login", "ready", "running", "terminal"};
+  static const char* const names[] = {"out", "login", "ready", "running", "terminal", "closing"};
   if (node.state() == rescue::State::Ready && !saveUser.empty()) {
     newKey = vault::save(saveUser, savePassword);
     wipe(saveUser);
@@ -311,6 +334,7 @@ void setup() {
 void loop() {
   static bool wasOn = true;
   acceptNewestClient();
+  closeLeftConsole();
   if (webOn) {
     dns.processNextRequest();
     web.handleClient();
@@ -328,6 +352,9 @@ void loop() {
     if (node.quiet()) {
       forwardTcpToSerial();
       if (count > 0) client.write(chunk, count);
+      node.watch(reinterpret_cast<const char*>(chunk), count);
+    } else {
+      node.feed(reinterpret_cast<const char*>(chunk), count, millis());
     }
   } else {
     // without a client, output from the server is dropped so it does not arrive as a burst when someone connects

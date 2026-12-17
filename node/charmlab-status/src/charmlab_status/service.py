@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 
 SCHEDULE = (("every_5s", 5), ("every_30s", 30), ("every_60s", 60))
 TEMPERATURE_LOG_S = 300
+STALLED_S = 180  # no round of checks for this long: something hung, such as a disk that stopped answering
 BOOT_GRACE_S = 180  # after the node turns on, the longest wait for the services to start and the clock to be right
 
 
@@ -80,6 +81,7 @@ class Service:
         self.problems: list[Problem] = []
         self.ran: set[str] = set()
         self.ready = False
+        self.last_step = time.monotonic()
         self.status = build_status(self.reader.readings, [], self.alerts, config, True)
 
     @property
@@ -94,6 +96,10 @@ class Service:
     def snapshot(self) -> dict:
         with self.lock:
             return self.status
+
+    def alive(self) -> bool:
+        """False when the checks stopped: an old answer would say that all is good."""
+        return time.monotonic() - self.last_step < STALLED_S
 
     def step(self, due: list[str], now: float) -> None:
         """Runs the due check groups, then refreshes problems, alerts, status and display."""
@@ -112,6 +118,7 @@ class Service:
         status = build_status(r, problems, self.alerts, self.config, self.starting)
         with self.lock:
             self.problems, self.status = problems, status
+        self.last_step = time.monotonic()
         if self.display:
             self.display.update(build_screen(r, problems, self.config, self.starting, self.host))
 

@@ -16,6 +16,7 @@ constexpr char kDone = '\x1e';    // printed by the shell when a command ends; t
 constexpr char kAskPass = '\x1d';  // prompt given to sudo
 constexpr size_t kMaxAnswer = 24 * 1024;
 constexpr size_t kMaxTerminal = 8 * 1024;
+constexpr size_t kMaxSeen = 256;
 
 inline bool isPrintable(const std::string& s) {
   for (unsigned char c : s)
@@ -77,7 +78,7 @@ inline std::string jsonString(const std::string& s) {
 
 inline std::string failure(const std::string& line) { return "{\"ok\":false,\"lines\":[" + jsonString(line) + "]}"; }
 
-enum class State : uint8_t { Out, Login, Ready, Running, Terminal };
+enum class State : uint8_t { Out, Login, Ready, Running, Terminal, Closing };
 
 class NodeSession {
  public:
@@ -85,12 +86,12 @@ class NodeSession {
 
   State state() const { return state_; }
   const std::string& error() const { return error_; }  // why the last login failed
-  bool quiet() const { return queue_.empty(); }         // nothing left to send, as after a logout
+  bool quiet() const { return queue_.empty() && state_ != State::Closing; }  // nothing left to send, as after a logout
 
   bool login(const std::string& user, const std::string& password, uint32_t now) {
     if (!validUser(user) || password.empty() || password.size() > 128 || !isPrintable(password)) {
+      logout(now);  // the shell of who was logged in does not stay open
       error_ = "Wrong user or password";
-      forget();
       return false;
     }
     queue_.clear();
@@ -118,6 +119,22 @@ class NodeSession {
       later(now + 800, " exit\r");
     }
     forget();
+  }
+
+  // The raw console was left: nobody knows what is open on the line, so it is closed until the login prompt is back.
+  void hangup(uint32_t now) {
+    queue_.clear();
+    forget();
+    if (atLogin()) return;
+    state_ = State::Closing;
+    enter(Step::None, now, 15000);
+    closeShell(now);
+  }
+
+  // Output that goes to the raw console; only the end is kept, to know whether the login prompt is there.
+  void watch(const char* data, size_t size) {
+    seen_.append(data, size);
+    if (seen_.size() > kMaxSeen) seen_.erase(0, seen_.size() - kMaxSeen);
   }
 
   // `action` is an id of charmlab-rescue, or "list".
@@ -166,8 +183,10 @@ class NodeSession {
   }
 
   void feed(const char* data, size_t size, uint32_t now) {
+    watch(data, size);
     if (state_ == State::Out || size == 0) return;
     heard_ = now;
+    if (state_ == State::Closing) return;
     in_.append(data, size);
     if (state_ == State::Terminal) feedTerminal(now);
     else if (state_ == State::Running) feedCommand();
@@ -181,6 +200,7 @@ class NodeSession {
       send_(s);
     }
     if (state_ == State::Login) tickLogin(now);
+    if (state_ == State::Closing) tickClosing(now);
     if (limit_ && now - started_ >= limit_) expire(now);
   }
 
@@ -201,6 +221,33 @@ class NodeSession {
   }
 
   void later(uint32_t at, const std::string& s) { queue_.emplace_back(at, s); }
+
+  // Leaves a pager, then stops a command, then ends the shell. Nothing here runs a line that was left half typed.
+  void closeShell(uint32_t now) {
+    later(now, "q");
+    later(now + 150, "\x03");
+    later(now + 450, "\x04");
+    retry_ = now + 2500;
+  }
+
+  void tickClosing(uint32_t now) {
+    if (now - heard_ >= 200 && atLogin()) {
+      queue_.clear();
+      forget();
+    } else if ((int32_t)(now - retry_) >= 0) {
+      closeShell(now);  // a shell inside a shell
+    }
+  }
+
+  // "<host> login:", perhaps with a user name half typed. "Last login: ..." is a greeting, and a shell may show the words.
+  bool atLogin() const {
+    const std::string l = lastLine(seen_);
+    const std::string host = l.substr(0, l.find(" login:"));
+    if (host.empty() || host.size() == l.size() || host == "Last") return false;
+    for (char c : host)
+      if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.')) return false;
+    return true;
+  }
 
   void forget() {
     state_ = State::Out;
@@ -228,17 +275,26 @@ class NodeSession {
       limit_ = 0;
       return;
     }
+    if (state_ == State::Closing) {
+      queue_.clear();
+      forget();
+      return;
+    }
     if (state_ == State::Terminal) {
       logout(now);
       error_ = "The terminal was closed. Log in again";
       return;
     }
-    fail("rock-01 does not answer. Unplug the dongle, wait 5 seconds and plug it in again");
+    // with the password already sent, a shell may still open: close it
+    if (step_ == Step::Password || step_ == Step::Setup) logout(now);
+    else queue_.clear();
+    forget();
+    error_ = "rock-01 does not answer. Unplug the dongle, wait 5 seconds and plug it in again";
   }
 
   // The line the cursor is on: prompts do not end with a line break.
-  std::string prompt() const {
-    const std::string p = plain(in_);
+  static std::string lastLine(const std::string& s) {
+    const std::string p = plain(s);
     const size_t nl = p.rfind('\n');
     std::string l = nl == std::string::npos ? p : p.substr(nl + 1);
     while (!l.empty() && l.back() == ' ') l.pop_back();
@@ -263,7 +319,7 @@ class NodeSession {
     }
     const uint32_t silence = now - heard_;
     if (in_.empty() || silence < 200) return;
-    const std::string p = prompt();
+    const std::string p = lastLine(in_);
     if (p.empty()) return;
     if (step_ == Step::Probe) {
       if (!endsWith(p, "login:")) return;
@@ -327,9 +383,10 @@ class NodeSession {
   void feedTerminal(uint32_t now) {
     (void)now;
     const size_t done = in_.find(std::string(1, kDone) + "T");
-    terminal_ += in_.substr(0, done);
+    const bool half = done == std::string::npos && in_.back() == kDone;  // the rest of the mark is still on its way
+    terminal_ += in_.substr(0, half ? in_.size() - 1 : done);
     if (terminal_.size() > kMaxTerminal) terminal_.erase(0, terminal_.size() - kMaxTerminal);
-    in_.clear();
+    in_.assign(half ? 1 : 0, kDone);
     if (done != std::string::npos) {
       state_ = State::Ready;
       step_ = Step::None;
@@ -342,8 +399,8 @@ class NodeSession {
   State state_ = State::Out;
   Step step_ = Step::None;
   std::vector<std::pair<uint32_t, std::string>> queue_;
-  std::string user_, password_, ssid_, wifiPassword_, in_, terminal_, result_, error_;
-  uint32_t started_ = 0, heard_ = 0, limit_ = 0;
+  std::string user_, password_, ssid_, wifiPassword_, in_, terminal_, result_, error_, seen_;
+  uint32_t started_ = 0, heard_ = 0, limit_ = 0, retry_ = 0;
   size_t asked_ = 0;
   int joining_ = 0;
 };

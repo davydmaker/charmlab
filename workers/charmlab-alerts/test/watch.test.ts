@@ -116,7 +116,7 @@ describe("watch", () => {
   });
 
   it("tells a stopped service and a refused token from a node that is off", async () => {
-    for (const [status, text] of [[502, "restart charmlab-status"], [404, "health token"], [530, "off, frozen"], [0, "off, frozen"]] as const) {
+    for (const [status, text] of [[502, "restart charmlab-status"], [503, "restart charmlab-status"], [404, "health token"], [530, "off, frozen"], [0, "off, frozen"]] as const) {
       const w = world();
       w.answers.set(NODE.url, status);
       await w.rounds(6);

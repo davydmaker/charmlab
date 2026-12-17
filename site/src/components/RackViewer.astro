@@ -474,5 +474,9 @@
     });
   }
 
-  document.querySelectorAll<HTMLElement>("[data-rack-viewer]").forEach((el) => void start(el));
+  document.querySelectorAll<HTMLElement>("[data-rack-viewer]").forEach((el) =>
+    start(el).catch(() => {
+      el.querySelector("[data-status]")!.textContent = "Could not load the rack.";
+    }),
+  );
 </script>

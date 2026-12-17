@@ -186,3 +186,10 @@ def test_request_does_not_use_the_default_client_name(monkeypatch):
     monkeypatch.setattr(alerts.urllib.request, "urlopen", urlopen)
     alerts.http_sender("https://alerts.example/alerts", "x")(Alert("warning", "a", "b"))
     assert seen["User-agent"].startswith("charmlab-status/")
+
+
+def test_alert_still_goes_out_when_the_disk_refuses_to_save(box, tmp_path):
+    (tmp_path / "file").write_text("")
+    m = manager(box, tmp_path / "file")
+    m.update([SSD], 0, True)
+    assert [a.level for a in box.sent] == ["critical"]

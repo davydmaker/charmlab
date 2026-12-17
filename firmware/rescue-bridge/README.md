@@ -19,7 +19,7 @@ flowchart LR
 | Stations | 1 at a time; idle stations dropped after 60 s |
 | Dongle address | `192.168.4.1` |
 | Page | `http://192.168.4.1`, opens by itself on most phones (captive portal) |
-| TCP | Port 23, raw bytes (no telnet negotiation), one connection; a new connection replaces the previous one |
+| TCP | Port 23, raw bytes (no telnet negotiation), one connection; a new connection replaces the previous one and starts at the login prompt |
 | Serial | USB CDC, 115200 baud, 8N1 |
 | No client connected | Serial input is discarded |
 | Page and console | One at a time. A console connection closes the session of the page first |
@@ -59,5 +59,5 @@ sh test/host/run.sh                              # tests of the login and repair
 - Traffic inside the network is protected only by WPA2.
 - The page uses HTTP, so the password also depends on WPA2. A random token, sent in a header that other sites cannot set, goes with every request.
 - The browser never stores the password: `192.168.4.1` is the address of many ESP32 devices, and a page from any of them could read it.
-- `nc` leaves the shell open if it is closed without `exit`.
+- Closing `nc` without `exit` also ends the session: the dongle stops what is running and logs out, and the next connection finds the login prompt. The same happens when another connection replaces it or the computer leaves the network for about a minute and a half. An editor with a file open may resist: close it first.
 - Keep the dongle unplugged when not in use.

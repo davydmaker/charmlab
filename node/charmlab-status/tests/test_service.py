@@ -73,3 +73,13 @@ def test_docker_that_stops_right_after_starting_is_a_problem(config):
     s.reader.readings.docker_active = False
     s.step(["every_5s"], 1010)
     assert [a.title for a in s.sent] == ["Docker stopped"]
+
+
+def test_service_is_alive_while_the_checks_run(config, monkeypatch):
+    s = booting(config)
+    assert s.alive()
+    later = s.last_step + 181
+    monkeypatch.setattr("charmlab_status.service.time.monotonic", lambda: later)
+    assert not s.alive()
+    s.step(["every_5s"], 1200)
+    assert s.alive()
