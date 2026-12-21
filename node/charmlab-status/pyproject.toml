@@ -13,7 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 display = ["pillow==13.0.0", "spidev==3.8", "gpiod==2.6.0"]
-dev = ["pillow==13.0.0", "pytest==9.2.0", "ruff==0.17.6", "pip-audit==2.10.1"]
+dev = ["pillow==13.0.0", "pytest==9.2.0", "ruff==0.17.7", "pip-audit==2.10.1"]
 
 [project.scripts]
 charmlab-status = "charmlab_status.cli:main"
