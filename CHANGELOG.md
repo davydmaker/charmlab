@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-22
+
+### Fixed
+
+- LED strip holder: thicker pins. Printed upright, they came out thinner than the pins of the clips and sat loose in the honeycomb.
+
 ## [0.13.1] - 2026-12-17
 
 ### Changed
@@ -242,7 +248,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.2...HEAD
+[0.13.2]: https://github.com/davydmaker/charmlab/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/davydmaker/charmlab/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/davydmaker/charmlab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/davydmaker/charmlab/compare/v0.11.0...v0.12.0
