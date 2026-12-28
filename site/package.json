@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@types/three": "0.187.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "packageManager": "npm@11.20.0",
   "engines": {
