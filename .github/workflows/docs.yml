@@ -22,7 +22,7 @@ jobs:
       BASE_PATH: /${{ github.event.repository.name }}
       REPO_URL: ${{ github.server_url }}/${{ github.repository }}
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -38,7 +38,7 @@ jobs:
       - name: Build
         working-directory: site
         run: npm run build
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site/dist/
           include-hidden-files: true
@@ -54,7 +54,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - id: deployment

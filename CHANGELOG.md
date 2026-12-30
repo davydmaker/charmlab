@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-30
+
+### Changed
+
+- Dependencies: astro 7.5.2, starlight 0.43.3, three 0.188.0, typescript 7.1.2, wrangler 4.176.1, workers-types 5.20261217.1, ruff 0.17.8, `step-security/harden-runner` 2.24.1, `github/codeql-action` 4.39.7 and `actions/upload-pages-artifact` 5.0.1.
+
+### Security
+
+- Docs site: domutils 4.1.2 through css-select 7.0.0, for six advisories about deeply nested documents. It only runs at build time, on the files of this repository.
+- Pillow advisory GHSA-rr9w-vmjp-9cg9 (ImageMath division) is ignored in the audits until a fixed release exists: `charmlab-status` does not use ImageMath.
+
 ## [0.13.2] - 2026-12-22
 
 ### Fixed
@@ -248,7 +259,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.3...HEAD
+[0.13.3]: https://github.com/davydmaker/charmlab/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/davydmaker/charmlab/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/davydmaker/charmlab/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/davydmaker/charmlab/compare/v0.12.0...v0.13.0

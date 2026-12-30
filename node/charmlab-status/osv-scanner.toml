@@ -1,0 +1,6 @@
+# Vulnerabilities that do not apply here, for OSV-Scanner and OpenSSF Scorecard. The same exception is in the
+# pip-audit step of .github/workflows/ci.yml.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-03-31
+reason = "pillow ImageMath division by -1: no fixed release yet, and charmlab-status only draws with Image, ImageDraw and ImageFont"

@@ -25,7 +25,7 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -59,7 +59,7 @@ jobs:
       run:
         working-directory: node/charmlab-status
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -75,13 +75,15 @@ jobs:
       - name: Test
         run: python -m pytest
       - name: Audit dependencies
-        run: pip-audit -r requirements-dev.txt --require-hashes --disable-pip
+        # GHSA-rr9w-vmjp-9cg9 (pillow, ImageMath division): no fixed release yet, and ImageMath is not used here.
+        # Remove the exception, and node/charmlab-status/osv-scanner.toml, when pillow publishes the fix.
+        run: pip-audit -r requirements-dev.txt --require-hashes --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   shell:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -99,7 +101,7 @@ jobs:
       matrix:
         project: [rescue-bridge, status-panel]
     steps:
-      - uses: step-security/harden-runner@v2.24.0
+      - uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
