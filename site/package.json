@@ -10,13 +10,13 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.3",
-    "astro": "7.5.2",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3",
     "sharp": "0.35.6",
     "three": "0.188.0"
   },
   "devDependencies": {
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "typescript": "7.1.2"
   },
   "packageManager": "npm@11.20.0",

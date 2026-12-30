@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.4] - 2026-12-30
+
+### Changed
+
+- Dependencies: astro 7.5.3, starlight 0.43.4, `@types/three` 0.188.0 and wrangler 4.177.0.
+
+### Fixed
+
+- Status panel firmware: U8g2 2.36.18. The PlatformIO registry no longer has 2.36.2, so a clean build failed.
+
 ## [0.13.3] - 2026-12-30
 
 ### Changed
@@ -259,7 +269,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `status-panel` and `rescue-bridge` ESP32 firmware.
 - Deploy files for the node: systemd, udev, Docker, SSH, firewall and backup.
 
-[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.3...HEAD
+[Unreleased]: https://github.com/davydmaker/charmlab/compare/v0.13.4...HEAD
+[0.13.4]: https://github.com/davydmaker/charmlab/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/davydmaker/charmlab/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/davydmaker/charmlab/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/davydmaker/charmlab/compare/v0.13.0...v0.13.1
